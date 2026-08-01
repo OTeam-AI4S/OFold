@@ -1,0 +1,132 @@
+{
+  "name": "4ni7",
+  "entities": [
+    {
+      "id": "A",
+      "protein": "MAPVPPGEDSKDVAAPHRQPLTSSERIDKQIRYILDGISALRKETCNKSNMCESSKEALAENNLNLPKMAEKDGCFQSGFNEETCLVKIITGLLEFEVYLEYLQNRFESSEEQARAVQMSTKVLIQFLQKKAKNLDAITTPDPTTNASLLTKLQAQNQWLQDMTTHLILRSFKEFLQSSLRALRQM"
+    },
+    {
+      "id": "B",
+      "dna": [
+        "DG",
+        "DG",
+        "OMC",
+        "DA",
+        "DG",
+        "OMG",
+        "DUZ",
+        "DUZ",
+        "UPE",
+        "DG",
+        "DG",
+        "2JU",
+        "DA",
+        "DUZ",
+        "DUZ",
+        "A2M",
+        "DA",
+        "DC",
+        "A2M",
+        "OMC",
+        "DG",
+        "DUZ",
+        "DUZ",
+        "DA",
+        "DA",
+        "DG",
+        "DUZ",
+        "OMC",
+        "DG",
+        "DUZ",
+        "DG",
+        "DG"
+      ]
+    },
+    {
+      "id": ["C", "D"],
+      "ccd": "NA"
+    }
+  ],
+  "bonds": [
+    {
+      "first": ["B", 6, "O3'"],
+      "second": ["B", 7, "P"],
+      "order": 1,
+      "leaving": [["HO3'"], ["OP3", "HOP3"]]
+    },
+    {
+      "first": ["B", 7, "O3'"],
+      "second": ["B", 8, "P"],
+      "order": 1,
+      "leaving": [["HO3'"], ["OP3", "HOP3"]]
+    },
+    {
+      "first": ["B", 8, "O3'"],
+      "second": ["B", 9, "P"],
+      "order": 1,
+      "leaving": [["HO3'"], ["OP3", "HOP3"]]
+    },
+    {
+      "first": ["B", 11, "O3'"],
+      "second": ["B", 12, "P"],
+      "order": 1,
+      "leaving": [[], ["OP3", "HOP3"]]
+    },
+    {
+      "first": ["B", 13, "O3'"],
+      "second": ["B", 14, "P"],
+      "order": 1,
+      "leaving": [["HO3'"], ["OP3", "HOP3"]]
+    },
+    {
+      "first": ["B", 14, "O3'"],
+      "second": ["B", 15, "P"],
+      "order": 1,
+      "leaving": [["HO3'"], ["OP3", "HOP3"]]
+    },
+    {
+      "first": ["B", 15, "O3'"],
+      "second": ["B", 16, "P"],
+      "order": 1,
+      "leaving": [["HO3'"], ["OP3", "HOP3"]]
+    },
+    {
+      "first": ["B", 18, "O3'"],
+      "second": ["B", 19, "P"],
+      "order": 1,
+      "leaving": [["HO3'"], ["OP3", "HOP3"]]
+    },
+    {
+      "first": ["B", 21, "O3'"],
+      "second": ["B", 22, "P"],
+      "order": 1,
+      "leaving": [["HO3'"], ["OP3", "HOP3"]]
+    },
+    {
+      "first": ["B", 22, "O3'"],
+      "second": ["B", 23, "P"],
+      "order": 1,
+      "leaving": [["HO3'"], ["OP3", "HOP3"]]
+    },
+    {
+      "first": ["B", 26, "O3'"],
+      "second": ["B", 27, "P"],
+      "order": 1,
+      "leaving": [["HO3'"], ["OP3", "HOP3"]]
+    },
+    {
+      "first": ["B", 29, "O3'"],
+      "second": ["B", 30, "P"],
+      "order": 1,
+      "leaving": [["HO3'"], ["OP3", "HOP3"]]
+    },
+    {
+      "first": ["A", 74, "SG"],
+      "second": ["A", 84, "SG"],
+      "order": 1,
+      "leaving": [["HG"], ["HG"]]
+    }
+  ],
+  "msa": "msa.safetensors",
+  "templates": "templates.safetensors"
+}

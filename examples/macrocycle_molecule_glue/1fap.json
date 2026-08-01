@@ -1,0 +1,19 @@
+{
+  "name": "1fap",
+  "entities": [
+    {
+      "id": "A",
+      "protein": "GVQVETISPGDGRTFPKRGQTCVVHYTGMLEDGKKFDSSRDRNKPFKFMLGKQEVIRGWEEGVAQMSVGQRAKLTISPDYAYGATGHPGIIPPHATLVFDVELLKLE"
+    },
+    {
+      "id": "B",
+      "protein": "RVAILWHEMWHEGLEEASRLYFGERNVKGMFEVLEPLHAMMERGPQTLKETSFNQAYGRDLMEAQEWCRKYMKSGNVKDLTQAWDLYYHVFRRIS"
+    },
+    {
+      "id": "C",
+      "ccd": "RAP"
+    }
+  ],
+  "msa": "msa.safetensors",
+  "templates": "templates.safetensors"
+}

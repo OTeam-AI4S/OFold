@@ -1,0 +1,47 @@
+{
+  "name": "6y4q",
+  "entities": [
+    {
+      "id": "A",
+      "protein": "SQIPASEQETLVRPKPLLLKLLKSVGAQKDTYTMKEVLFYLGQYIMTKRLYDAAQQHIVYCSNDLLGDLFGVPSFSVKEHRKIYTMIYRNLV"
+    },
+    {
+      "id": "C",
+      "protein": [
+        "ACE",
+        "LEU",
+        "THR",
+        "PHE",
+        "GLY",
+        "GLU",
+        "TYR",
+        "TRP",
+        "ALA",
+        "GLN",
+        "LEU",
+        "ALA",
+        "SER"
+      ]
+    },
+    {
+      "id": "E",
+      "ccd": "O9E"
+    }
+  ],
+  "bonds": [
+    {
+      "first": ["C", 4, "CA"],
+      "second": ["E", 0, "C6"],
+      "order": 1,
+      "leaving": [["HA2"], ["H36"]]
+    },
+    {
+      "first": ["C", 11, "CB"],
+      "second": ["E", 0, "C22"],
+      "order": 1,
+      "leaving": [["HB1"], ["H8"]]
+    }
+  ],
+  "msa": "msa.safetensors",
+  "templates": "templates.safetensors"
+}

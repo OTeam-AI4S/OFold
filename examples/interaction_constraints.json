@@ -1,0 +1,24 @@
+{
+  "sites": [
+    {
+      "source": {
+        "instance": "A",
+        "components": [2, 3, 4]
+      },
+      "partner": "B"
+    },
+    {
+      "source": {
+        "instance": "B",
+        "components": [2, 3, 4]
+      },
+      "partner": "A"
+    }
+  ],
+  "contacts": [
+    {
+      "first": ["A", 3],
+      "second": ["B", 2]
+    }
+  ]
+}

@@ -865,8 +865,8 @@ _TABLE = [
     *_raise(
         "dataset_format",
         REQ,
-        "a dataset expects a native structure artifact (.safetensors), mmCIF (.cif or .mmcif) or PDB (.pdb), "
-        "with optional gzip compression for mmCIF and PDB",
+        "a dataset expects a native artifact (.safetensors), mmCIF (.cif or .mmcif) or PDB (.pdb), "
+        "with optional gzip compression for mmCIF and PDB; inputs also accept protein FASTA",
     ),
     # MSA, templates, SMILES
     *_raise("msa_syntax msa_length_mismatch msa_query_mismatch", CON, "A3M/FASTA grammar"),

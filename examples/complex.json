@@ -1,0 +1,32 @@
+{
+  "entities": [
+    {
+      "id": ["A", "B"],
+      "protein": "CAGPK"
+    },
+    {
+      "id": "R",
+      "rna": "GGGCAAGGUUCGCCUUGCCC"
+    },
+    {
+      "id": "D",
+      "dna": "GATCCTAGCTAG"
+    },
+    {
+      "id": "L",
+      "smiles": "CC(=O)Oc1ccccc1C(=O)O"
+    },
+    {
+      "id": "Z",
+      "ccd": "ZN"
+    }
+  ],
+  "bonds": [
+    {
+      "first": ["A", 0, "SG"],
+      "second": ["B", 0, "SG"],
+      "order": 1,
+      "leaving": [["HG"], ["HG"]]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "entities": [
+    {
+      "id": "A",
+      "protein": "GSHCKNPAGSHCKNPAGSHCKNPAGS"
+    },
+    {
+      "id": "B",
+      "protein": "AGCKHSPGNCKHSPAGCKNHSPAGCKHS"
+    }
+  ]
+}
