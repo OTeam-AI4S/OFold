@@ -1,0 +1,132 @@
+# MoE-574 mini from scratch. Set the training and FoldBench paths before launching.
+stack: ddp
+device: cuda
+precision: bf16
+backend: auto
+seed: 42
+steps: 20000
+max_grad_norm: 10.0
+gradient_checkpointing: true
+model:
+  architecture: ofold
+  single_size: 384
+  pair_size: 128
+  num_recycles: 4
+  template: null
+  trunk:
+    num_pairformer_blocks: 16
+    num_msa_stages: 1
+    checkpoint_group_size: 1
+  input_embeddings:
+    atom_hidden_size: 128
+    atom_pair_hidden_size: 16
+  denoiser:
+    sigma_data: 16.0
+    atom_hidden_size: 128
+    atom_pair_hidden_size: 16
+    token_hidden_size: 768
+    num_token_encoder_blocks: 8
+    num_token_encoder_attention_heads: 16
+    num_atom_encoder_blocks: 1
+    num_atom_encoder_attention_heads: 4
+    num_atom_decoder_blocks: 1
+    num_atom_decoder_attention_heads: 4
+  confidence:
+    num_pairformer_blocks: 4
+  sampler:
+    num_sampling_steps: 5
+    churn_rate: 0.0
+    step_scale: 1.0
+  moe:
+    dense_prefix_by_target:
+      pairformer_pair: 4
+      diffusion_token: 4
+    num_experts: 64
+    top_k: 7
+    hidden_divisor: 8
+processor:
+  max_msa_depth: 16384
+  seed: 42
+search:
+  enabled: false
+crop:
+  type: mixture
+  max_tokens: 1024
+  probabilities:
+    continuous: 0.2
+    spatial: 0.4
+    interface: 0.4
+data:
+  train:
+    source: data/train.jsonl
+  foldbench:
+    source: data/foldbench/v1.0/cases.json
+    sequences: data/foldbench/v1.0/sequences.json
+dataloader:
+  batch_size: 1
+  num_workers: 4
+  train:
+    persistent_workers: true
+forward:
+  sample_recycles: true
+  msa_max_rows: 16384
+  num_samples: 64
+  sample_chunk_size: 4
+  confidence_rollout_steps: 20
+objective:
+  alpha_diffusion: 4.0
+  weight_smooth_lddt: 1.0
+  alpha_bond: 0.0
+  alpha_distogram: 0.03
+  alpha_confidence: 0.0001
+  alpha_pae: 1.0
+  include_unknown_resolution: true
+optim:
+  type: ofold_muon_adamw
+  lr: 0.001
+  betas: [0.9, 0.95]
+  momentum: 0.95
+  weight_decay: 1.0e-8
+  param_groups:
+    - use_muon: false
+      pattern: >-
+        (?x)
+        ^(confidence_head|confidence_pairformer_stack|distogram_head|single_init_projection|
+        pair_left_projection|pair_right_projection|token_bond_projection|msa_trunk\.(msa|token)_projection)\.
+        | (atom_conditioner|relative_position_embedder|router|noise_projection|position_update_projection)\.
+        | (distance_vector|distance_mask|inverse_distance|noisy_position|conditioning)_projection\.
+        | (conditioning|output|left|right)_gate_projection\.
+        | (attention\.projection|triangle_multiplication_\w+)\.gate_projection\.
+sched:
+  type: constant
+  interval: step
+  total_steps: 20000
+  warmup_steps: 2000
+  cooldown_steps: 0
+  min_lr: 0.0
+  final_lr_ratio: 1.0
+ema:
+  enabled: true
+  decay: 0.999
+logging:
+  interval: 50
+evaluation:
+  interval: 1000
+score:
+  split: foldbench
+  metric: composite_lddt
+  mode: max
+infer:
+  seeds: [1]
+  allow_incomplete: true
+  options:
+    num_samples: 1
+    num_sampling_steps: 5
+    sample_chunk_size: 1
+ckpt:
+  enabled: true
+  interval: 1000
+  keep_latest_k: 0
+workspace:
+  root: runs/mini-pretrain
+model_output: runs/mini-pretrain/model

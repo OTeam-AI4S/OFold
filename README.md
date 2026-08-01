@@ -207,6 +207,11 @@ Launch commands under `torchrun` for multi-GPU data-parallel training, distribut
 
 ## Training
 
+Run a small end-to-end CPU example from the repository root with
+`ofold train -c examples/mini-train.yaml`. It starts a tiny random model, trains on the bundled tripeptide, and
+exports a model repository. See the [runner guide](ofold/runners/README.md#minimal-training-example) for data,
+CCD, cropping, and checkpoint details. This example checks the training workflow; it is not a trained predictor.
+
 OFold is trained with coordinate denoising, geometric, and distogram objectives for all-atom structure prediction.
 
 ### Training data

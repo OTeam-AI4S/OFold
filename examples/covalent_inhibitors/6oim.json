@@ -1,0 +1,31 @@
+{
+  "name": "6oim",
+  "entities": [
+    {
+      "id": "A",
+      "protein": "MKHHHHHHHDEVDGMTEYKLVVVGACGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETSLLDILDTAGQEEYSAMRDQYMRTGEGFLLVFAINNTKSFEDIHHYREQIKRVKDSEDVPMVLVGNKSDLPSRTVDTKQAQDLARSYGIPFIETSAKTRQGVDDAFYTLVREIRKHKEK"
+    },
+    {
+      "id": "B",
+      "ccd": "MG"
+    },
+    {
+      "id": "C",
+      "ccd": "GDP"
+    },
+    {
+      "id": "D",
+      "ccd": "MOV"
+    }
+  ],
+  "bonds": [
+    {
+      "first": ["A", 25, "SG"],
+      "second": ["D", 0, "C25"],
+      "order": 1,
+      "leaving": [["HG"], ["H9"]]
+    }
+  ],
+  "msa": "msa.safetensors",
+  "templates": "templates.safetensors"
+}

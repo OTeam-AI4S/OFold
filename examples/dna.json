@@ -1,0 +1,12 @@
+{
+  "entities": [
+    {
+      "id": "A",
+      "dna": "GATCCTAGCTAG"
+    },
+    {
+      "id": "B",
+      "dna": "CTAGCTAGGATC"
+    }
+  ]
+}

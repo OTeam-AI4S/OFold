@@ -1,0 +1,79 @@
+{
+  "name": "4os5",
+  "entities": [
+    {
+      "id": "A",
+      "protein": "IIGGEFTTIENQPWFAAIYRRHRGGSVTYVCGGSLISPCWVISATHCFIDYPKKEDYIVYLGRSRLNSNTQGEMKFEVENLILHKDYSADTLAHHNDIALLKIRSKEGRCAQPSRTIQTIALPSMYNDPQFGTSCEITGFGKEQSTDYLYPEQLKMTVVKLISHRECQQPHYYGSEVTTKMLCAADPQWKTDSCQGDSGGPLVCSLQGRMTLTGIVSWGRGCALKDKPGVYTRVSHFLPWIRSHT"
+    },
+    {
+      "id": "B",
+      "protein": [
+        "GLY",
+        "81R",
+        "ALA",
+        "LEU",
+        "GLY",
+        "ARG",
+        "GLY",
+        "CYS",
+        "GLU",
+        "ASN",
+        "HIS",
+        "ARG",
+        "CYS",
+        "LEU",
+        "NH2"
+      ]
+    },
+    {
+      "id": ["C", "D"],
+      "ccd": "SO4"
+    }
+  ],
+  "bonds": [
+    {
+      "first": ["A", 30, "SG"],
+      "second": ["A", 46, "SG"],
+      "order": 1,
+      "leaving": [["HG"], ["HG"]]
+    },
+    {
+      "first": ["A", 38, "SG"],
+      "second": ["A", 109, "SG"],
+      "order": 1,
+      "leaving": [["HG"], ["HG"]]
+    },
+    {
+      "first": ["A", 134, "SG"],
+      "second": ["A", 203, "SG"],
+      "order": 1,
+      "leaving": [["HG"], ["HG"]]
+    },
+    {
+      "first": ["A", 166, "SG"],
+      "second": ["A", 182, "SG"],
+      "order": 1,
+      "leaving": [["HG"], ["HG"]]
+    },
+    {
+      "first": ["A", 193, "SG"],
+      "second": ["A", 221, "SG"],
+      "order": 1,
+      "leaving": [["HG"], ["HG"]]
+    },
+    {
+      "first": ["B", 1, "SE"],
+      "second": ["B", 12, "SG"],
+      "order": 1,
+      "leaving": [["H10"], ["HG"]]
+    },
+    {
+      "first": ["B", 1, "SD2"],
+      "second": ["B", 7, "SG"],
+      "order": 1,
+      "leaving": [["H11"], ["HG"]]
+    }
+  ],
+  "msa": "msa.safetensors",
+  "templates": "templates.safetensors"
+}

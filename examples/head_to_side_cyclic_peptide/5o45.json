@@ -1,0 +1,37 @@
+{
+  "name": "5o45",
+  "entities": [
+    {
+      "id": "A",
+      "protein": "NAFTVTVPKDLYVVEYGSNMTIECKFPVEKQLDLAALIVYWEMEDKNIIQFVHGEEDLKVQHSSYRQRARLLKDQLSLGNAALQITDVKLQDAGVYRCMISYGGADYKRITVKVNAPYAAALEHHHHHH"
+    },
+    {
+      "id": "B",
+      "protein": [
+        "PHE",
+        "MEA",
+        "9KK",
+        "SAR",
+        "ASP",
+        "VAL",
+        "MEA",
+        "TYR",
+        "SAR",
+        "TRP",
+        "TYR",
+        "LEU",
+        "CCS",
+        "GLY",
+        "NH2"
+      ]
+    }
+  ],
+  "token_bonds": [
+    {
+      "first": ["B", 0],
+      "second": ["B", 12, "CE"]
+    }
+  ],
+  "msa": "msa.safetensors",
+  "templates": "templates.safetensors"
+}

@@ -1,0 +1,16 @@
+{
+  "entities": [
+    {
+      "id": "CAF",
+      "smiles": "Cn1c(=O)c2c(ncn2C)n(C)c1=O"
+    },
+    {
+      "id": "IBU",
+      "smiles": "CC(C)Cc1ccc(cc1)[C@@H](C)C(=O)O"
+    },
+    {
+      "id": "ZN",
+      "ccd": "ZN"
+    }
+  ]
+}

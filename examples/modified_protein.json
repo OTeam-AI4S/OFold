@@ -1,0 +1,18 @@
+{
+  "entities": [
+    {
+      "id": "A",
+      "protein": "AGMKS",
+      "modifications": [
+        {
+          "position": 2,
+          "ccd": "MSE"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "protein": ["ALA", "MSE", "GLY"]
+    }
+  ]
+}
