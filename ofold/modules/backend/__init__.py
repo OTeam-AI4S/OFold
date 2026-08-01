@@ -31,7 +31,6 @@ from .factorized_pair_linear import factorized_pair_linear
 from .geometry import smoothed_vector_norm
 from .knn import gather_nodes, masked_knn
 from .mask import pair_mask_from_msa_mask, pair_mask_from_token_mask
-from .metrics import affine_gap_alignment, gdt_paths, inter_residue_lddt_counts, tm_search_counts
 from .moe import oops_routed_experts, resolve_moe_backend
 from .nested import nested_like
 from .normalization import LayerNorm, layer_norm

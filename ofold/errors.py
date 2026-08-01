@@ -1081,6 +1081,11 @@ _TABLE = [
         payload={"prepare_accepted_incomplete": (("cause", CODE),)},
     ),
     *_record(
+        "prepare_unknown_reference_charge",
+        F,
+        "the reference component has an unknown formal charge encoded as zero in the model features",
+    ),
+    *_record(
         "prepare_unknown_metal_charge",
         F,
         "a consumed metal atom's formal charge is UNKNOWN and encoded as zero in the model features",
