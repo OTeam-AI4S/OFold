@@ -1,0 +1,83 @@
+# Data
+
+`ofold.data` represents molecular identity, chemical connectivity, coordinates, and the evidence behind them.
+Use these values to select chains, combine molecular systems, and pass structures between readers and models.
+
+## Usage
+
+Read a structure and select author chain `A`, omitting water and folding explicit hydrogens into hydrogen counts:
+
+```python
+from ofold.io import read_structure
+
+structure, report = read_structure("input.cif")
+protein = structure.select(chains=["A"], water=False, hydrogens=False)
+print(protein.coordinates.shape)
+print(protein.coordinate_mask.sum())
+```
+
+Supply a structure containing author chain `A`.
+Selection returns the selected `Structure` and leaves the source unchanged.
+Use `namespace="label"` when selecting label asym IDs instead of author chain names.
+
+## Molecular Values
+
+| Value                                                     | Purpose                                                                                       |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [`MolecularSystem`][ofold.data.molecular.MolecularSystem] | Molecular graph and identities, independent of coordinates                                    |
+| [`Structure`][ofold.data.structure.Structure]             | A molecular system with coordinates, observations, source identity, and an experimental frame |
+| [`TokenLayout`][ofold.data.tokenization.TokenLayout]      | Correspondence between canonical components and the tokens consumed by a model                |
+
+The molecular hierarchy is system → entity → instance → component → atom.
+An entity describes a molecule; instances describe its physical copies.
+Bonds, external connections, stereochemistry, and reference conformers retain their relationship to that hierarchy.
+
+Values are frozen dataclasses holding read-only NumPy columns; `from_arrays` validates published copies and `build` provides writable arrays for constructing a new value.
+Symbol codes refer to per-family vocabularies; operations preserve their meaning when remapping or merging tables.
+See the [validation reference][ofold.data.validation] for column declarations and invariants.
+
+## Evidence and Missing Information
+
+A fact's state distinguishes known, unknown, inapplicable, and conflicting information, and records its basis.
+Unavailable values use canonical fill values; inspect the state before treating a payload as a measurement.
+Coordinate evidence separately identifies observed, predicted, generated, reference, and unavailable positions.
+
+Operations preserve known facts where applicable and report facts invalidated by a change.
+Selecting atoms can narrow component completeness.
+A bond cut between components becomes an external connection; removing a hydrogen folds it into the retained atom's count.
+Selecting atom-level fragments does not reassemble a complete component.
+The [projection reference][ofold.data.projection] describes these cases and their returned index maps.
+
+## Working with Values
+
+| Operation                                                        | Use                                                              |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `select`, `project_atoms`, `project_instances`, `fold_hydrogens` | Select molecular views while retaining identity and connectivity |
+| `union`, `replicate`, `batch`, `unbatch`                         | Join systems, place copies, and group independent examples       |
+| `replace_coordinates`                                            | Replace a selected range of coordinates and update its evidence  |
+| `tokenize`, `token_classes`                                      | Build token layouts and sequence classes for model input         |
+
+Canonical token axes use `ofold.data.TOKENS` in the [documented class order][ofold.data.tokenization].
+Outputs that expose a model-specific subset follow the class order defined by that model.
+
+[Assembly][ofold.data.assembly] reconnects matching external identities only at the stated placement.
+[Stereochemistry][ofold.data.stereo] documents ordered neighbor slots, parity transport, and reasons a stereocenter may become undetermined.
+
+Invalid requests, unsupported representations, and insufficient placement information use the named errors in [`ofold.errors`][ofold.errors].
+Each operation documents its failure conditions.
+
+## Related Modules
+
+- [I/O](../io/README.md): read, write, and persist structures.
+- [Chemistry](../chemistry/README.md): component definitions and construction recipes.
+- [Results](../results/README.md): structures and scores returned by OFold predictions.
+
+[ofold.data.assembly]: https://ofold.valtech.ai/data/assembly/#ofold.data.assembly
+[ofold.data.molecular.MolecularSystem]: https://ofold.valtech.ai/data/molecular/#ofold.data.molecular.MolecularSystem
+[ofold.data.projection]: https://ofold.valtech.ai/data/projection/#ofold.data.projection
+[ofold.data.validation]: https://ofold.valtech.ai/data/validation/#ofold.data.validation
+[ofold.data.stereo]: https://ofold.valtech.ai/data/stereo/#ofold.data.stereo
+[ofold.data.structure.Structure]: https://ofold.valtech.ai/data/structure/#ofold.data.structure.Structure
+[ofold.data.tokenization]: https://ofold.valtech.ai/data/tokenization/#ofold.data.tokenization
+[ofold.data.tokenization.TokenLayout]: https://ofold.valtech.ai/data/tokenization/#ofold.data.tokenization.TokenLayout
+[ofold.errors]: https://ofold.valtech.ai/reference/errors/#ofold.errors
