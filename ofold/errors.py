@@ -450,6 +450,19 @@ _TABLE = [
         # refuse it in the selected model) and its asym ("" where the row states none)
         payload={"entry_level_violation": (("model", INT), ("check", CODE), ("asym", TEXT))},
     ),
+    *_record(
+        "seqres_count_mismatch",
+        C,
+        "SEQRES count differs from the listed sequence",
+        payload={"seqres_count_mismatch": (("chain", TEXT), ("declared", INT), ("actual", INT))},
+    ),
+    *_record(
+        "undeclared_chain",
+        C,
+        "atom_site names a chain missing from struct_asym",
+        payload={"undeclared_chain": (("chain", TEXT), ("model", INT))},
+    ),
+    *_record("junction_inferred_from_coordinates", F, "a PDB polymer junction inferred from the two observed ports"),
     *_record("instance_unobserved", R, "declared asym with no observed atom"),
     *_record("conn_type_enumeration", C, "_struct_conn.conn_type_id enumeration; the row yields no declaration"),
     # Endpoints
@@ -715,7 +728,8 @@ _TABLE = [
     # Attachments — Unknown reasons (never raised by a read)
     *_record(
         "order_unknown symmetry_unknown kind_unknown junction_unresolved_nstd_linkage_unstated "
-        "junction_unresolved_nstd_linkage_yes junction_unresolved_no_family junction_unresolved_no_port",
+        "junction_unresolved_nstd_linkage_yes junction_unresolved_no_family junction_unresolved_no_port "
+        "junction_unresolved_missing_seqres",
         U,
         "insufficient source information",
         "1abz SIN 1 C4 – ASP 2 N, 5dgf",
@@ -828,6 +842,11 @@ _TABLE = [
         "a known identifier or number the format's columns cannot hold (a PDB chain, residue name, number or "
         "insertion code, atom name, altloc, serial, model serial, coordinate, charge): never cut; "
         "payload = the item, its value, the limit, the records",
+    ),
+    *_raise(
+        "write_definition_missing",
+        UNS,
+        "a required component definition is absent from both the output and the reference library",
     ),
     # records of WriteReport
     *_record(
