@@ -765,7 +765,45 @@ _TABLE = [
         # the falsified assumption rule; the source rows are the record's references
         payload={"assumption_falsified": (("rule", TEXT),)},
     ),
+    *_record(
+        "product_state_unresolved",
+        U,
+        "the product charge or hydrogen count is not established by the covalent linkage",
+        cause=INSUFFICIENT,
+    ),
+    *_record(
+        "reference_proton_lost",
+        F,
+        "the stated charge and local valence displace a reference proton",
+        payload={"reference_proton_lost": (("hydrogen", TEXT),)},
+    ),
     # Attachments — findings
+    *_record(
+        "explicit_hydrogen_attached",
+        F,
+        "a deposited hydrogen has a unique host and a determined valence",
+        payload={"explicit_hydrogen_attached": (("host", TEXT),)},
+    ),
+    *_record(
+        "charge_localization_ambiguous",
+        U,
+        "proton placement leaves the formal charge delocalised across several atoms",
+        cause=AMBIGUOUS,
+        lists={"charge_localization_ambiguous": ("atoms", ATOM)},
+    ),
+    *_record(
+        "local_bond_order",
+        F,
+        "the instance valence constraints change a reference bond order",
+        payload={"local_bond_order": (("partner", ATOM), ("reference", INT), ("order", INT))},
+    ),
+    *_record(
+        "proton_position_ambiguous",
+        U,
+        "the observed charge permits several proton positions in the same aromatic system",
+        cause=AMBIGUOUS,
+        lists={"proton_position_ambiguous": ("atoms", ATOM)},
+    ),
     *_record(
         "edge_not_in_reference kind_order_mismatch kind_element_mismatch consecutive_pair_unlinked "
         "hydrogen_count_unknown hydrogen_count_observed_only implied_value_overridden leaving_flag_inconsistent "
