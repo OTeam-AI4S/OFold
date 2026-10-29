@@ -29,6 +29,7 @@ import subprocess
 import sys
 import tomllib
 from dataclasses import fields, replace
+from pathlib import Path
 from types import MappingProxyType
 
 import numpy as np
@@ -40,6 +41,7 @@ from ofold.chemistry.definitions import (
     ComponentItems,
     DefinitionRows,
     StereoBasis,
+    configured_library,
     get_component,
     load_library,
     resolve_definitions,
@@ -631,6 +633,40 @@ from ofold.chemistry.definitions import get_component
 assert get_component("ALA").digest == int(argv[1])
 """
         subprocess.run([sys.executable, "-c", script, str(component.digest)], env=env, check=True)
+
+    def test_configured_library_discovers_local_ccd(self, archive, tmp_path, monkeypatch):
+        monkeypatch.delenv("OFOLD_CCD_ARTIFACT", raising=False)
+        monkeypatch.setenv("HOME", str(tmp_path / "home"))
+        monkeypatch.chdir(tmp_path)
+        component = archive("ALA")
+        path = tmp_path / "ccd" / "components.safetensors"
+        path.parent.mkdir()
+        write_artifact([component], path, provenance())
+        library = configured_library()
+        assert library.definition("ALA").digest == component.digest
+
+    def test_configured_library_auto_builds_cache(self, archive, tmp_path, monkeypatch):
+        import importlib
+
+        monkeypatch.delenv("OFOLD_CCD_ARTIFACT", raising=False)
+        monkeypatch.setenv("HOME", str(tmp_path / "home"))
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setenv("OFOLD_CCD_SOURCE", "local.cif")
+        monkeypatch.setenv("OFOLD_CCD_CONTENT_VERSION", "test-version")
+        build_module = importlib.import_module("ofold.reference.ccd.build")
+        calls = []
+
+        def fake_build(source, output, *, content_version):
+            calls.append((source, Path(output).name, content_version))
+            output = Path(output)
+            output.mkdir()
+            write_artifact([archive("ALA")], output / "components.safetensors", provenance("auto"))
+            return output / "components.safetensors"
+
+        monkeypatch.setattr(build_module, "build_artifact", fake_build)
+        library = configured_library()
+        assert library.definition("ALA") is not None
+        assert calls == [("local.cif", "ccd", "test-version")]
 
     def test_missing_override(self, tmp_path):
         missing = tmp_path / "missing.safetensors"
