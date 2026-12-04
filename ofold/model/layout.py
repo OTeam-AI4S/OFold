@@ -36,7 +36,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ..data.molecular import EntityType, MolecularSystem, MonomerType
-from ..data.tokenization import CLASS_MONOMER, Encoding, TokenLayout, token_classes, tokenize
+from ..data.tokenization import CLASS_MONOMER, TOKEN_INDEX, Encoding, TokenLayout, token_classes, tokenize
 from ..data.validation import pointer_to_index
 from ..provenance import known
 from .preparation import SlotMap
@@ -53,6 +53,28 @@ class LayoutTable:
     frame_atoms: Mapping[MonomerType, tuple[str, str, str]]
     representative: Mapping[int, str]
     representative_default: Mapping[MonomerType, str]
+
+
+_NUCLEIC_FRAME = ("C1'", "C3'", "C4'")
+
+OFOLD_LAYOUT = LayoutTable(
+    centre_atom={MonomerType.PROTEIN: "CA", MonomerType.DNA: "C1'", MonomerType.RNA: "C1'"},
+    frame_atoms={
+        MonomerType.PROTEIN: ("N", "CA", "C"),
+        MonomerType.DNA: _NUCLEIC_FRAME,
+        MonomerType.RNA: _NUCLEIC_FRAME,
+    },
+    representative={
+        TOKEN_INDEX[token]: name
+        for token, name in (
+            ("G", "CA"),
+            *((f"{kind}_{base}", "C4") for kind in ("RNA", "DNA") for base in "AG"),
+            *((f"RNA_{base}", "C2") for base in "CU"),
+            *((f"DNA_{base}", "C2") for base in "CT"),
+        )
+    },
+    representative_default={MonomerType.PROTEIN: "CB", MonomerType.DNA: "C1'", MonomerType.RNA: "C1'"},
+)
 
 
 @dataclass(frozen=True)

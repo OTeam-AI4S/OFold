@@ -294,6 +294,68 @@ class OFoldDiffusionLoopConfig(Config):
             )
 
 
+class OFoldInteractionConfig(Config):
+    r"""
+    Configure learned ``SITE`` and ``CONTACT`` trunk interaction conditioning (schema v1).
+
+    Attributes:
+        enabled: Whether trunk interaction conditioning projections are active.
+        schema_version: Semantic conditioning schema version (``1``).
+        threshold: Heavy-atom distance threshold in angstroms (``4.5`` in schema v1).
+        site_enabled: Whether ``SITE`` obligations are accepted and projected.
+        contact_enabled: Whether ``CONTACT`` obligations are accepted and projected.
+        mode_probs: Training categorical probabilities for
+            ``(none, single_source, random_site, contact)``.
+        site_keep_fraction: Fraction of deduplicated ``SITE`` obligations retained when sampling.
+        contact_max_count: Maximum number of ``CONTACT`` pairs sampled during training.
+        contact_inter_fraction: Target inter-chain fraction when drawing sampled ``CONTACT`` pairs.
+        min_polymer_separation: Minimum sequence separation ``|pos_i - pos_j| > min_polymer_separation``
+            required for intra-chain polymer ``CONTACT`` sampling.
+        site_loss_enabled: Whether auxiliary ``L_SITE`` hinge loss is active.
+        contact_loss_enabled: Whether auxiliary ``L_CONTACT`` hinge loss is active.
+        site_loss_weight: Scalar multiplier for ``L_SITE``.
+        contact_loss_weight: Scalar multiplier for ``L_CONTACT``.
+    """
+
+    enabled: bool = True
+    schema_version: int = 1
+    threshold: float = 4.5
+    site_enabled: bool = True
+    contact_enabled: bool = True
+    mode_probs: list[float] = [0.5, 0.2, 0.2, 0.1]
+    site_keep_fraction: float = 0.2
+    contact_max_count: int = 4
+    contact_inter_fraction: float = 0.5
+    min_polymer_separation: int = 5
+    site_loss_enabled: bool = True
+    contact_loss_enabled: bool = True
+    site_loss_weight: float = 0.6
+    contact_loss_weight: float = 0.1
+
+    def validate(self) -> None:
+        super().validate()
+        if isinstance(self.schema_version, bool) or self.schema_version != 1:
+            fail("value_invalid", RequestRef("schema_version", str(self.schema_version)), expected=1)
+        if not math.isfinite(self.threshold) or abs(self.threshold - 4.5) > 1e-9:
+            fail("value_invalid", RequestRef("threshold", str(self.threshold)), expected=4.5)
+        if len(self.mode_probs) != 4 or any(not math.isfinite(float(p)) or float(p) < 0.0 for p in self.mode_probs):
+            fail("value_invalid", RequestRef("mode_probs", str(self.mode_probs)))
+        if abs(sum(float(p) for p in self.mode_probs) - 1.0) > 1e-6:
+            fail("value_invalid", RequestRef("mode_probs", str(self.mode_probs)), reason="must sum to 1")
+        if not math.isfinite(self.site_keep_fraction) or not 0.0 < self.site_keep_fraction <= 1.0:
+            fail("value_invalid", RequestRef("site_keep_fraction", str(self.site_keep_fraction)))
+        if isinstance(self.contact_max_count, bool) or self.contact_max_count < 1:
+            fail("value_invalid", RequestRef("contact_max_count", str(self.contact_max_count)), minimum=1)
+        if not math.isfinite(self.contact_inter_fraction) or not 0.0 <= self.contact_inter_fraction <= 1.0:
+            fail("value_invalid", RequestRef("contact_inter_fraction", str(self.contact_inter_fraction)))
+        if isinstance(self.min_polymer_separation, bool) or self.min_polymer_separation < 0:
+            fail("value_invalid", RequestRef("min_polymer_separation", str(self.min_polymer_separation)), minimum=0)
+        if not math.isfinite(self.site_loss_weight) or self.site_loss_weight < 0.0:
+            fail("value_invalid", RequestRef("site_loss_weight", str(self.site_loss_weight)))
+        if not math.isfinite(self.contact_loss_weight) or self.contact_loss_weight < 0.0:
+            fail("value_invalid", RequestRef("contact_loss_weight", str(self.contact_loss_weight)))
+
+
 class OFoldAtomFeaturesConfig(Config):
     r"""
     Configure the reference atom feature layout.
@@ -332,6 +394,7 @@ class OFoldConfig(Config):
         num_recycles: Number of trunk passes, including the initial pass.
         moe: Optional mixture-of-experts configuration for OFold-Medium.
         diffusion_loop: Optional noise-conditioned token-refiner recycling configuration.
+        interactions: Optional learned ``SITE`` and ``CONTACT`` trunk interaction conditioning configuration.
         atom_features: Reference atom feature layout.
         input_embeddings: Atom-to-token input embedding configuration.
         template: Optional family-local template graph.
@@ -355,6 +418,7 @@ class OFoldConfig(Config):
     num_recycles: int = 10
     moe: OFoldMoEConfig | None = None
     diffusion_loop: OFoldDiffusionLoopConfig | None = None
+    interactions: OFoldInteractionConfig | None = None
     atom_features: OFoldAtomFeaturesConfig = OFoldAtomFeaturesConfig()
     input_embeddings: InputEmbeddingsConfig = InputEmbeddingsConfig()
     template: OFoldTemplateConfig | None = OFoldTemplateConfig()
@@ -408,6 +472,7 @@ class OFoldProcessorConfig(Config):
         min_evidence_chain_length: Minimum chain length for MSA and template evidence.
         max_templates: Maximum number of templates per chain, from zero to four. Remaining slots are padded to four.
         template_distogram: Distance bins used for template features. ``None`` disables template preparation.
+        interactions: Whether to prepare ``(B, N, N, 3)`` trunk interaction conditioning channels.
         seed: Seed used to embed missing reference conformers.
     """
 
@@ -417,4 +482,5 @@ class OFoldProcessorConfig(Config):
     min_evidence_chain_length: int = 5
     max_templates: int = OFoldTemplateConfig.num_template_slots
     template_distogram: OFoldTemplateDistogramConfig | None = OFoldTemplateDistogramConfig()
+    interactions: bool = False
     seed: int = 1016
