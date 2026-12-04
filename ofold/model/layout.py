@@ -36,7 +36,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ..data.molecular import EntityType, MolecularSystem, MonomerType
-from ..data.tokenization import CLASS_MONOMER, Encoding, TokenLayout, token_classes, tokenize
+from ..data.tokenization import CLASS_MONOMER, TOKEN_INDEX, Encoding, TokenLayout, token_classes, tokenize
 from ..data.validation import pointer_to_index
 from ..provenance import Basis, Resolution, known, state
 from .preparation import SlotMap
@@ -55,6 +55,28 @@ class LayoutTable:
     representative_default: Mapping[MonomerType, str]
 
 
+_NUCLEIC_FRAME = ("C1'", "C3'", "C4'")
+
+OFOLD_LAYOUT = LayoutTable(
+    centre_atom={MonomerType.PROTEIN: "CA", MonomerType.DNA: "C1'", MonomerType.RNA: "C1'"},
+    frame_atoms={
+        MonomerType.PROTEIN: ("N", "CA", "C"),
+        MonomerType.DNA: _NUCLEIC_FRAME,
+        MonomerType.RNA: _NUCLEIC_FRAME,
+    },
+    representative={
+        TOKEN_INDEX[token]: name
+        for token, name in (
+            ("G", "CA"),
+            *((f"{kind}_{base}", "C4") for kind in ("RNA", "DNA") for base in "AG"),
+            *((f"RNA_{base}", "C2") for base in "CU"),
+            *((f"DNA_{base}", "C2") for base in "CT"),
+        )
+    },
+    representative_default={MonomerType.PROTEIN: "CB", MonomerType.DNA: "C1'", MonomerType.RNA: "C1'"},
+)
+
+
 @dataclass(frozen=True)
 class EncodingLoss:
     r"""The positions (components) whose canonical class does not encode their identity exactly."""
@@ -69,8 +91,8 @@ def token_layout(system: MolecularSystem, table: LayoutTable) -> TokenLayout:
     OFold's token axis over the heavy atoms it addresses.
 
     A polymer component the table tokenizes per residue is one token centred on its ``centre_atom`` (per atom when
-    that atom is not addressed); every other addressed atom is its own token. Hydrogens, waters, non-polymer components with
-    an unknown reference element and components with no addressed atom have no token.
+    that atom is not addressed). Every other addressed atom is its own token. Hydrogens, waters, non-polymer
+    components with an unknown reference element and components with no addressed atom have no token.
     """
     s = system.arrays()
     count = len(s["component_symbol"])

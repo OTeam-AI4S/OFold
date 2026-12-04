@@ -25,7 +25,9 @@ prediction = result.predictions[0]
 print(prediction.structure.coordinates.shape)
 ```
 
-Model files are loaded from local repositories, and the [CCD artifact](../reference/ccd/README.md) is configured locally.
+Model files are loaded from local repository directories or resolved from Hugging Face Hub repository ids such as
+`oteam/ofold-medium`, `oteam/ofold-high`, and `oteam/ofold-high-constraint` (cached through `huggingface-hub`).
+The [CCD artifact](../reference/ccd/README.md) is discovered automatically or can be configured explicitly.
 The result contains predicted structures in sampling order and their available confidence values.
 
 The [pipeline guide](../pipelines/README.md) describes preparation, execution and postprocessing.
@@ -86,6 +88,19 @@ OFold provides implementations of three public interfaces:
 - `Model` performs the tensor computation used in training and inference.
 - `Processor` builds the model's inputs from molecular data and its supporting evidence.
 - `OFoldPipeline` combines preparation, model execution and scientific results.
+
+Modified polymer residues are resolved through the CCD parent mapping and retain their full atom graph; modified
+polymer components are tokenized per atom in the current released model layout. PDB export writes MODRES records for
+definition-declared modifications and normalizes exceptional atom names without changing standard PDB names.
+
+Explicit distance/contact restraints are accepted by the pipeline and processor and are applied through the
+training-free guidance distance term during sampling; a distance-restraint-only guidance is enabled automatically when
+constraints are passed without an explicit guidance configuration.
+Models configured with `OFoldConfig.interactions` (`interactions.enabled: true` in `model.json`) accept learned `SITE`
+and `CONTACT` trunk conditioning (`interaction_constraints=`), injected into the initial pair representation before
+recycling and evaluated against the `4.5 Å` heavy-atom threshold via `evaluate_interaction_constraints`.
+
+`OFoldProcessor.prepare_input` and `OFoldPipeline.prepare`/`fold` also accept `token_bonds=` (plus optional `library=` and `components=` when rebuilding an existing `Structure`). In `OFoldInput.token_bonds`, `BondOrigin.RECIPE` edges and explicit `token_bonds` pairs are marked symmetrically as `1` (including `L = 2` cyclic closures), ordinary linear adjacent polymer junctions remain `0`, and internal heavy-atom covalent bonds of non-standard residues tokenized per atom are marked as `1`.
 
 The [chemistry guide](../chemistry/README.md) explains how to construct molecular inputs from sequences, components and explicit connections.
 The [data guide](../data/README.md) describes the molecular values used throughout OFold.

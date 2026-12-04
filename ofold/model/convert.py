@@ -53,7 +53,7 @@ from torch.distributed.checkpoint import FileSystemReader, load
 from ..data.tokenization import TOKEN_INDEX, TOKENS
 from ..errors import SourceRef, fail
 from ..modules.moe import MoEExperts
-from .config import OFoldConfig, OFoldTemplateConfig
+from .config import OFoldConfig, OFoldInteractionConfig, OFoldTemplateConfig
 from .model import OFoldModel
 from .pipeline import OFoldPipeline
 from .processor import OFoldProcessor
@@ -211,6 +211,7 @@ class OFoldConvertConfig(ConvertConfig):
 
     medium: bool = False
     online: bool = False
+    interactions: bool | None = None
 
 
 def convert_ofold_checkpoint(
@@ -219,12 +220,14 @@ def convert_ofold_checkpoint(
     *,
     medium: bool = False,
     ema: bool = True,
+    interactions: bool | Mapping[str, object] | None = None,
 ) -> None:
     r"""Convert an OFold checkpoint into an OFold model repository."""
     model = convert_ofold_model(
         checkpoint_path,
         medium=medium,
         ema=ema,
+        interactions=interactions,
     )
     pipeline = OFoldPipeline(model=model, processor=OFoldProcessor.from_model(model))
     pipeline.save(output_dir)
@@ -235,12 +238,28 @@ def convert_ofold_model(
     *,
     medium: bool = False,
     ema: bool = True,
+    interactions: bool | Mapping[str, object] | None = None,
 ) -> OFoldModel:
-    r"""Load and convert the Base or Medium parameters."""
-    config = _config_from_variant(medium=medium)
+    r"""Load and convert Base, Medium/High, or Interaction-Constraint parameters."""
+    reference_state, metadata_interactions = _load_reference_bundle(checkpoint_path, ema=ema)
+    has_site = "interaction_site.weight" in reference_state
+    has_contact = "interaction_contact.weight" in reference_state
+    if has_site != has_contact:
+        missing = "interaction_contact.weight" if has_site else "interaction_site.weight"
+        fail(
+            "checkpoint_invalid",
+            SourceRef("checkpoint", 0, item=missing),
+            reason="checkpoint must provide both interaction_site.weight and interaction_contact.weight",
+        )
+    interaction_cfg = _resolve_converted_interactions(
+        interactions,
+        detected=has_site,
+        metadata_config=metadata_interactions,
+    )
+    config = _config_from_variant(medium=medium, interactions=interaction_cfg)
     with init_empty_weights(include_buffers=False):
         model = OFoldModel(config)
-    state = translate_ofold_state(model, load_reference_state(checkpoint_path, ema=ema))
+    state = translate_ofold_state(model, reference_state)
     model.load_state_dict(state, strict=True, assign=True)
     return model.eval()
 
@@ -293,12 +312,26 @@ def translate_ofold_state(
 
 def load_reference_state(checkpoint_path: str | PathLike[str], *, ema: bool = True) -> dict[str, Tensor]:
     r"""Read an exported model or the model and EMA tensors from a training checkpoint."""
+    return _load_reference_bundle(checkpoint_path, ema=ema)[0]
+
+
+def _load_reference_bundle(
+    checkpoint_path: str | PathLike[str], *, ema: bool = True
+) -> tuple[dict[str, Tensor], Mapping[str, object] | None]:
+    r"""Read model tensors together with any embedded ``interaction_schema.config`` metadata."""
     path = Path(checkpoint_path).expanduser()
     if path.is_file():
         checkpoint = torch.load(path, map_location="cpu", weights_only=True, mmap=True)
-        if isinstance(checkpoint, Mapping) and "model" in checkpoint and isinstance(checkpoint["model"], Mapping):
-            return dict(checkpoint["model"])
-        return dict(checkpoint)
+        interaction_meta: Mapping[str, object] | None = None
+        if isinstance(checkpoint, Mapping):
+            meta = checkpoint.get("ofoldx_model")
+            if isinstance(meta, Mapping):
+                schema = meta.get("interaction_schema")
+                if isinstance(schema, Mapping) and isinstance(schema.get("config"), Mapping):
+                    interaction_meta = schema["config"]
+            if "model" in checkpoint and isinstance(checkpoint["model"], Mapping):
+                return dict(checkpoint["model"]), interaction_meta
+        return dict(checkpoint), interaction_meta
     metadata = FileSystemReader(path).read_metadata().state_dict_metadata
     model_prefix = "model.adapter.core."
     ema_prefix = "ema.shadows.adapter.core."
@@ -317,7 +350,7 @@ def load_reference_state(checkpoint_path: str | PathLike[str], *, ema: bool = Tr
         name: torch.empty(metadata[name].size, dtype=metadata[name].properties.dtype) for name in selected.values()
     }
     load(state, storage_reader=FileSystemReader(path))
-    return {name: state[source] for name, source in selected.items()}
+    return {name: state[source] for name, source in selected.items()}, None
 
 
 def convert_ofold_token_axis(*sources: Tensor, dim: int) -> tuple[Tensor, ...]:
@@ -325,15 +358,41 @@ def convert_ofold_token_axis(*sources: Tensor, dim: int) -> tuple[Tensor, ...]:
     return canonical_word_embeddings(*sources, vocabulary=_SOURCE_TOKENS, aliases=_SOURCE_ALIASES, dim=dim)
 
 
-def _config_from_variant(*, medium: bool) -> OFoldConfig:
-    r"""Build the deterministic OFold configuration for the Base or Medium variant."""
+def _config_from_variant(
+    *,
+    medium: bool,
+    interactions: OFoldInteractionConfig | Mapping[str, object] | None = None,
+) -> OFoldConfig:
+    r"""Build the deterministic OFold configuration for the Base or Medium/High variant."""
     if not medium:
-        return OFoldConfig()
+        return OFoldConfig(interactions=interactions)
     return OFoldConfig(
         moe={},
         trunk={"msa_row_gate": {}},
         diffusion_loop={},
+        interactions=interactions,
     )
+
+
+def _resolve_converted_interactions(
+    interactions: bool | Mapping[str, object] | None,
+    *,
+    detected: bool,
+    metadata_config: Mapping[str, object] | None = None,
+) -> OFoldInteractionConfig | None:
+    r"""Resolve interaction conditioning config from explicit request or checkpoint metadata."""
+    if interactions is False:
+        return None
+    if isinstance(interactions, Mapping):
+        return OFoldInteractionConfig(dict(interactions))
+    enabled = detected if interactions is None else bool(interactions)
+    if not enabled:
+        return None
+    if metadata_config is not None:
+        allowed = set(OFoldInteractionConfig())
+        filtered = {k: v for k, v in metadata_config.items() if k in allowed}
+        return OFoldInteractionConfig(filtered)
+    return OFoldInteractionConfig()
 
 
 def _conditioner_transform() -> Tensor:
@@ -364,6 +423,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         config.output_dir,
         medium=config.medium,
         ema=not config.online,
+        interactions=config.interactions,
     )
 
 

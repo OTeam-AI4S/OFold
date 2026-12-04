@@ -43,6 +43,7 @@ from ofold.model.preparation import (
     missing_reference,
     reference_conformers,
 )
+from ofold.model.processor import OFoldProcessor
 from ofold.provenance import SubjectKind
 from tests.chemistry.builders import make_items
 
@@ -187,6 +188,15 @@ class TestGate:
 
 
 class TestReferenceConformers:
+    def test_definition_charge(self, peptide):
+        structure = peptide("ALA", ligands=("ACT",))
+        oxygen = int(structure.system.atom_index([AtomSite("B", 0, "OXT")])[0])
+        target = rebuilt(structure, formal_charge=(oxygen, 0))
+        task = OFoldProcessor().prepare_input(target)
+        slot = task.context.slots.atom == oxygen
+        assert task.features.reference_charges[0, slot].item() == -1
+        assert target.system.formal_charge[oxygen] == 0
+
     def test_pool_coordinates(self, peptide):
         structure = peptide("ALA")
         slots = prepared(structure).context.slots

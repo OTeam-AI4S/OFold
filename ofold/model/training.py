@@ -143,6 +143,66 @@ def collate(
     return torch.utils.data.default_collate(values)
 
 
+def pretraining_batch(batch: list[Any]) -> dict[str, Any]:
+    r"""Collate structures and retain each structure's target-matching plan."""
+    if not batch:
+        raise ValueError("pretraining requires at least one structure")
+    if len(batch[0]) == 4:
+        inputs, targets, plans, interactions = zip(*batch, strict=True)
+    else:
+        inputs, targets, plans = zip(*batch, strict=True)
+        interactions = None
+    input = collate(list(inputs))
+    target = collate(list(targets))
+    return {
+        "input": {"input": input, "target": target, "alignment_plans": list(plans)},
+        "target": {"input": input, "target": target, "alignment_plans": list(plans), "interactions": interactions},
+        "loss_normalizer": len(batch),
+    }
+
+
+def interaction_terms(output: Any, input: Any, interactions: Any, config: Any) -> dict[str, Any]:
+    r"""Compute per-structure conditioning losses using the original atom slots."""
+    from .interactions import interaction_losses
+    from .objective import LossTerm
+
+    values: dict[str, list[Tensor]] = {"site": [], "contact": []}
+    flags: dict[str, list[Tensor]] = {"site": [], "contact": []}
+    if len(interactions) != output.coordinates.shape[0]:
+        raise ValueError("interaction metadata must match the structure batch")
+    for index, (resolved, slots) in enumerate(interactions):
+        coordinates = output.coordinates[index]
+        atom_mask = input.atom_mask[index]
+        loss = interaction_losses(coordinates, resolved, slots=slots, atom_mask=atom_mask, config=config)
+        present = {
+            int(atom)
+            for atom, valid in zip(slots.atom.tolist(), atom_mask.detach().cpu().tolist())
+            if atom >= 0 and valid
+        }
+        site = (
+            config.site_enabled
+            and config.site_loss_enabled
+            and any(
+                present.intersection(item.source_atoms) and present.intersection(item.partner_atoms)
+                for item in resolved.sites
+            )
+        )
+        contact = (
+            config.contact_enabled
+            and config.contact_loss_enabled
+            and any(
+                present.intersection(item.atoms_i) and present.intersection(item.atoms_j) for item in resolved.contacts
+            )
+        )
+        for name, active in (("site", site), ("contact", contact)):
+            value = loss[f"{name}_loss"]
+            if active and not bool(torch.isfinite(value)):
+                raise FloatingPointError(f"nonfinite {name} loss in an active supervision scope")
+            values[name].append(value)
+            flags[name].append(torch.tensor(bool(active), device=coordinates.device))
+    return {name: LossTerm(torch.stack(values[name]), torch.stack(flags[name])) for name in values}
+
+
 def coordinate_batch(batch: list[Any]) -> dict[str, Any]:
     r"""Prepare model inputs and aligned coordinate targets for an objective."""
     input, target = collate(batch)
