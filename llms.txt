@@ -1,0 +1,55 @@
+# OFold
+
+> OFold is an open all-atom biomolecular structure prediction system (Python 3.12+, PyTorch 2.8+) for proteins, RNA, DNA, modified polymers, small molecules (SMILES/CCD), ions, and covalent complexes. It provides a unified CLI (`ofold pred`, `ofold download`, `ofold doctor`, `ofold template`, `ofold infer`, `ofold train`, `ofold eval`) and Python API (`ofold.pipeline`), with automatic MSA/template search, TFG distance restraints (`--constraints`), and learned Pairformer trunk `SITE`/`CONTACT` interaction conditioning (`--interaction-constraints`).
+
+Key facts for LLMs and coding agents:
+- Install via `pip install oteam-ofold` or `pip install -e .`; the distribution is `oteam-ofold`, while the import package and CLI remain `ofold`.
+- Predict with `ofold pred -i INPUT -m MODEL -o OUTPUT`; `MODEL` accepts `medium`, `high`, `high-constraint`, Hugging Face `oteam/ofold-medium` / `oteam/ofold-high` / `oteam/ofold-high-constraint`, or a local model repository directory.
+- `INPUT` accepts `.cif`/`.mmcif` (`.gz`), `.pdb` (`.gz`), native `.safetensors`, protein FASTA, directories/globs, native JSON/JSONL recipes & manifests, AlphaFold 3 / Protenix / Mol-1 / OpenDDE JSON, and Boltz YAML.
+- Automatic MSA and template search runs by default in `ofold pred` and `Runner` when evidence is missing (not in low-level `ofold.pipeline` / `folder(...)`); pass `--no-search` for offline/air-gapped execution and set `OFOLD_CCD_ARTIFACT` to a local `components.safetensors` file if needed.
+- All native OFold inputs use **0-based** component indices and explicit physical chain `instance` names (`modifications[].position`, `bonds`, `token_bonds`, `constraints`, and `interaction_constraints`).
+- `token_bonds` beside `entities` declares cyclic or residue-/atom-addressed covalent links: standard single-token residues accept `[instance, component]` when one verified backbone port is open, atomized/modified residues require `[instance, component, atom]`; it constructs the bond in `MolecularSystem` (Rule L leaving groups) and sets symmetric `OFoldInput.token_bonds` entries including `L = 2` cyclic closures.
+- `--constraints` supplies TFG distance/interface restraints; `--interaction-constraints` (or inline `"interaction_constraints"`) applies learned trunk `<= 4.5 Å` `sites` (`source`/`partner`) and `contacts` (`first`/`second`) on checkpoints with `interactions.enabled: true` in `model.json` (such as `high-constraint` / `oteam/ofold-high-constraint`).
+- **Antibody–antigen (`Ab–Ag`) recommendation**: for Fab/scFv/mAb (`H + L + Ag`) or VHH (`VHH + Ag`) prediction, prefer `high-constraint` (`oteam/ofold-high-constraint`) with fused inline `"interaction_constraints"` when epitope/paratope or contact evidence is available (unilateral epitope `sites` are accepted; see `examples/abag.json`); sample multiple seeds and, when applying constraints to multi-chain Fab–antigen complexes, compare constraint `summary.overall.satisfaction_rate` first and `ranking_score` second.
+- Predictions write `OUTPUT/predictions.jsonl` (`rank: 1` is Top-1 by `ranking_score`; in Python use `result.best_by("ranking_score")`), `OUTPUT/inference-failures.jsonl`, and `OUTPUT/structures/<case-index>/<seed>-<sample>.cif` + `.confidence.json`, plus optional `.matrices.npz`, `.constraints.json`, and `.interaction_constraints.json`.
+
+## Quick Start & Agent Playbook
+
+- [AI Agent Usage & Reference](AGENTS.md): Operational rules for CLI routing, JSON/JSONL schemas, 0-based addressing, constraints, outputs, exit codes, and Python API recipes.
+- [README (English)](README.md): Overview, benchmarks, installation, CLI options, input formats, constraints, and training/evaluation.
+- [README (简体中文)](README.zh.md): Chinese documentation covering the same workflows.
+- [Examples Guide](examples/README.md): Ready-to-run recipes, PDB structure, and constraint files.
+
+## Bundled Examples
+
+- [Two-Chain Protein Recipe](examples/protein.json): Native `entities` heterodimer input (`A` and `B`).
+- [RNA Hairpin Recipe](examples/rna.json): Single-chain RNA `entities` input.
+- [DNA Duplex Recipe](examples/dna.json): Complementary two-chain DNA `entities` input.
+- [Small Molecules & Ion Recipe](examples/small_molecule.json): Caffeine and (R)-ibuprofen SMILES plus a `ZN` CCD ion.
+- [Modified Protein Recipe](examples/modified_protein.json): Zero-based site modification (`position: 2, ccd: "MSE"`) and explicit CCD component sequence (`["ALA", "MSE", "GLY"]`).
+- [Multimodal Covalent Complex Recipe](examples/complex.json): Disulfide-linked protein dimer (`bonds` with `leaving` hydrogens), RNA, DNA, SMILES ligand, and `ZN` ion.
+- [Distance Restraints Example](examples/constraints.json): Native contact/interface restraints passed with `--constraints`.
+- [Trunk Interaction Constraints Example](examples/interaction_constraints.json): Learned trunk `SITE` and `CONTACT` conditioning (`--interaction-constraints`).
+- [Antibody–Antigen Constrained Fab Example](examples/abag.json): Fused single-file three-chain Fab–antigen input (PDB `9Q1L`: heavy chain `H`, light chain `L`, antigen `A`) combining `"entities"` with zero-based epitope/paratope `SITE` and CDR–epitope `CONTACT` `"interaction_constraints"` (recommended `Ab–Ag` workflow).
+- [Cyclic Peptide `token_bonds` Example](examples/head_to_side_cyclic_peptide/5o45.json) and benchmark target bundles under `examples/<modality>/` (PDB `1fap`, `8ymb`, `4ni7`, `3qx3`, `4os5`, `6y4q`, `6oim`, `5o45`): self-contained native recipes with uncropped `msa.safetensors` and `templates.safetensors`.
+
+## Core Subsystems
+
+- [Model](ofold/model/README.md): `OFoldConfig`, `OFoldModel`, `OFoldProcessor`, `OFoldPipeline`, repository save/load, interaction conditioning, and checkpoint conversion.
+- [Pipelines](ofold/pipelines/README.md): End-to-end and staged `prepare` / `forward` / `postprocess` execution and inference-time controls.
+- [Runners](ofold/runners/README.md): `RunnerConfig` YAML, manifests, automatic search, distributed inference/evaluation, resume, and training views.
+- [Chemistry](ofold/chemistry/README.md): Polymer/ligand declarations, SMILES realization, covalent attachments, and custom component definitions.
+- [I/O](ofold/io/README.md): Strict mmCIF, PDB, and native `.safetensors` structure reading, biological assemblies, and provenance-preserving export.
+- [Data](ofold/data/README.md): `MolecularSystem`, `Structure`, tokenization layouts, stereochemistry, and cropping.
+- [Search](ofold/search/README.md): Automatic protein MMseqs2, nucleic-acid HMMER, and PDB SEQRES template search and caching.
+- [MSA](ofold/msa/README.md): Alignment formats (`.a3m`, FASTA, native collections), species pairing, and indexed MSA directories.
+- [Templates](ofold/templates/README.md): Structural template alignment, preparation (`ofold template`), and `.safetensors` artifacts.
+- [Metrics](ofold/metrics/README.md): `lDDT`, `TM-score`, `RMSD`, `DockQ`, `iRMSD`, `L-RMSD`, ligand `RMSD`, `lDDT-PLI`, and symmetry-aware correspondence.
+- [Results](ofold/results/README.md): Confidence score semantics (`ranking_score`, `iptm`, `ptm`, `mean_plddt`, `gpde`, `has_clash`) and candidate selection.
+- [Modules](ofold/modules/README.md): Pairformer blocks, MoE routing, triangle multiplicative/attention operators, and pluggable kernel backends (`ofold/modules/backend/README.md`).
+- [CCD Reference Artifact](ofold/reference/ccd/README.md): Building, caching, and overriding `components.safetensors`.
+
+## Optional
+
+- [Technical Report](report/OFold-Technical-Report.pdf): Architecture, training recipe, MoE analysis, and FoldBench / OpenBench / Macrocycle evaluations.
+- [License (AGPL-3.0-or-later)](license.md): Licensing terms and [License FAQ](license-faq.md).
