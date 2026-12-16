@@ -2,9 +2,62 @@
 
 OFold is a pretrained all-atom biomolecular structure prediction model for proteins, nucleic acids, small molecules, and their complexes.
 
+- **Technical Report**: [OFold Technical Report (PDF)](report/OFold-Technical-Report.pdf)
 - **Weights**: [OFold-Medium](https://huggingface.co/oteam/ofold-medium), [OFold-High](https://huggingface.co/oteam/ofold-high)
 - **Code**: [OTeam-AI4S/OFold](https://github.com/OTeam-AI4S/OFold)
 - **Issues**: [GitHub Issues](https://github.com/OTeam-AI4S/OFold/issues)
+- **Benchmark Results**: [Benchmark result tables](report/results/)
+
+![OFold performance overview](report/figures/overview.png)
+
+_OFold overview across FoldBench, OpenBench, and the post-2021 Protein–Macrocycle benchmark. See the [Technical Report](report/OFold-Technical-Report.pdf) for the full evaluation._
+
+## Core Results
+
+Clash-penalized success rates (%) on shared evaluation targets; Oracle is the best candidate among 25 samples. Best baseline is the strongest external predictor for each metric.
+
+| Benchmark          | Targets          | Metric | OFold-High |      Best baseline | Margin |
+| ------------------ | ---------------- | ------ | ---------: | -----------------: | -----: |
+| FoldBench v1.0     | 1,203 interfaces | Top-1  |       70.4 |       64.0 (Mol-1) |   +6.4 |
+|                    |                  | Oracle |       82.5 | 74.6 (AlphaFold 3) |   +7.8 |
+| OpenBench v1.0.0   | 1,723 interfaces | Top-1  |       57.4 |       49.6 (Mol-1) |   +7.8 |
+|                    |                  | Oracle |       72.9 |  63.2 (OpenDDE v2) |   +9.7 |
+| Protein–Macrocycle | 663 complexes    | Top-1  |       33.0 |  30.3 (OpenDDE v2) |   +2.7 |
+|                    |                  | Oracle |       46.3 |  40.0 (OpenDDE v2) |   +6.3 |
+
+### FoldBench v1.0
+
+OFold-High ranks first in both Top-1 and Oracle accuracy across all four interaction categories. OFold-Medium reaches 76.1% overall Oracle, also above every external baseline.
+
+| Task        |     n | OFold-High Top-1 | OFold-High Oracle | Best baseline Top-1 | Best baseline Oracle |
+| ----------- | ----: | ---------------: | ----------------: | ------------------: | -------------------: |
+| Prot–Prot   |   266 |             74.4 |              81.6 |        71.8 (Mol-1) |         78.2 (Mol-1) |
+| Prot–DNA    |   326 |             74.5 |              85.3 |        64.4 (Mol-1) |   79.8 (AlphaFold 3) |
+| Prot–RNA    |    66 |             48.5 |              81.8 |        40.9 (Mol-1) |         62.1 (Mol-1) |
+| Prot–Ligand |   545 |             68.6 |              81.3 |        62.8 (Mol-1) |   72.3 (AlphaFold 3) |
+| Overall     | 1,203 |             70.4 |              82.5 |        64.0 (Mol-1) |   74.6 (AlphaFold 3) |
+
+![FoldBench evaluation](report/figures/foldbench.png)
+
+_Cross-modal structure prediction accuracy on FoldBench ($n = 1{,}203$ shared interfaces). Dark and light bars denote Top-1 and Oracle success rates, respectively._
+
+### OpenBench v1.0.0
+
+Among unconstrained predictors, OFold-High achieves the highest Oracle success rate in all four interaction categories. Adding interface constraints raises overall performance to 75.3% Oracle and 60.2% Top-1.
+
+![OpenBench evaluation](report/figures/openbench.png)
+
+_Cross-modal structure prediction accuracy on OpenBench ($n = 1{,}723$ shared interfaces). Dark and light bars denote Top-1 and Oracle success rates, respectively._
+
+### Protein–Macrocycle
+
+OFold-High ranks first among nine predictors in both Oracle (46.3%) and Top-1 (33.0%) accuracy on the 663 shared post-2021 complexes, with Oracle success rates of 55.6% on nonpeptidic macrocycles and 23.4% on cyclic peptides.
+
+![Protein–Macrocycle evaluation](report/figures/macrocycle.png)
+
+_Structure prediction performance on protein–macrocycle complexes ($n = 663$ shared complexes), stratified by chemical class and primary ring size._
+
+See the [Technical Report](report/OFold-Technical-Report.pdf) for additional results on emerging therapeutic modalities and mixture-of-experts routing, and the [benchmark results](report/results/) for the underlying summary tables.
 
 ## Install
 
@@ -46,9 +99,13 @@ Predictions are written under `output/structures/`, with `output/predictions.jso
 OFold combines atom and token embeddings with an MSA-conditioned recycled Pairformer trunk, template embeddings, coordinate diffusion, and confidence heads.
 OFold-Medium and OFold-High share the same architecture and parameter count, using shared and routed experts in the trunk and diffusion model.
 
-| Variant | Pairformer Blocks | Single Size | Pair Size | Routed Experts | Active Experts | Trunk Passes | Sampling Steps |
-| ------- | ----------------- | ----------- | --------- | -------------- | -------------- | ------------ | -------------- |
-| OFold-Medium / OFold-High | 32 | 384 | 512 | 64 | 7 | 10 | 200 |
+![OFold architecture](report/figures/architecture.png)
+
+_OFold architecture: multimodal featurization, an OFormer trunk with shared and routed experts, and noise-aware loop diffusion with Early Diffusion Recycling (EDR)._
+
+| Variant                   | Pairformer Blocks | Single Size | Pair Size | Routed Experts | Active Experts | Trunk Passes | Sampling Steps |
+| ------------------------- | ----------------- | ----------- | --------- | -------------- | -------------- | ------------ | -------------- |
+| OFold-Medium / OFold-High | 32                | 384         | 512       | 64             | 7              | 10           | 200            |
 
 Each routed layer also uses one shared expert.
 
@@ -69,26 +126,26 @@ ofold pred -i INPUT -m MODEL -o OUTPUT [options]
 
 ### Options
 
-| Option | Description |
-| ------ | ----------- |
-| `-i, --input INPUT` | Structure file, directory, glob, or JSON/JSONL manifest |
-| `-o, --output OUTPUT` | Output directory (default: `./output`) |
-| `-m, --model MODEL` | Local OFold model repository directory |
-| `-s, --seeds SEED ...` | Distinct nonnegative seeds separated by spaces or commas (default: `1016`) |
-| `-d, --dtype DTYPE` | Inference dtype: `float32`/`fp32`, `float16`/`fp16`, `bfloat16`/`bf16`, or `float64`/`fp64` |
-| `--device DEVICE` | Compute device such as `cuda`, `cuda:0`, or `cpu` (default: CUDA when available, otherwise CPU) |
-| `--backend BACKEND` | Operator backend request: `auto`, `eager`, `sdpa`, `oops`, `cueq`, `apex`, or `deepspeed` (default: `auto`) |
-| `--assembly ID` | Biological assembly id for mmCIF and PDB inputs |
-| `--msa-index FILE` | Indexed MSA mapping JSON file |
-| `--msa-root DIR` | Root directory of indexed MSA entries |
-| `--num-samples N` | Number of coordinate samples per seed |
-| `--num-recycles N` | Number of trunk passes, including the initial pass |
-| `--num-sampling-steps N` | Number of diffusion transitions |
-| `--sample-chunk-size N` | Maximum number of coordinate samples denoised together |
-| `--num-loop-passes N` | Number of high-noise token-refiner passes |
-| `--churn-rate FLOAT` | Per-call extra-noise fraction |
-| `--step-scale FLOAT` | Per-call solver-step multiplier |
-| `--allow-incomplete` | Record per-case or per-seed failures and continue where possible |
+| Option                   | Description                                                                                                 |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `-i, --input INPUT`      | Structure file, directory, glob, or JSON/JSONL manifest                                                     |
+| `-o, --output OUTPUT`    | Output directory (default: `./output`)                                                                      |
+| `-m, --model MODEL`      | Local OFold model repository directory                                                                      |
+| `-s, --seeds SEED ...`   | Distinct nonnegative seeds separated by spaces or commas (default: `1016`)                                  |
+| `-d, --dtype DTYPE`      | Inference dtype: `float32`/`fp32`, `float16`/`fp16`, `bfloat16`/`bf16`, or `float64`/`fp64`                 |
+| `--device DEVICE`        | Compute device such as `cuda`, `cuda:0`, or `cpu` (default: CUDA when available, otherwise CPU)             |
+| `--backend BACKEND`      | Operator backend request: `auto`, `eager`, `sdpa`, `oops`, `cueq`, `apex`, or `deepspeed` (default: `auto`) |
+| `--assembly ID`          | Biological assembly id for mmCIF and PDB inputs                                                             |
+| `--msa-index FILE`       | Indexed MSA mapping JSON file                                                                               |
+| `--msa-root DIR`         | Root directory of indexed MSA entries                                                                       |
+| `--num-samples N`        | Number of coordinate samples per seed                                                                       |
+| `--num-recycles N`       | Number of trunk passes, including the initial pass                                                          |
+| `--num-sampling-steps N` | Number of diffusion transitions                                                                             |
+| `--sample-chunk-size N`  | Maximum number of coordinate samples denoised together                                                      |
+| `--num-loop-passes N`    | Number of high-noise token-refiner passes                                                                   |
+| `--churn-rate FLOAT`     | Per-call extra-noise fraction                                                                               |
+| `--step-scale FLOAT`     | Per-call solver-step multiplier                                                                             |
+| `--allow-incomplete`     | Record per-case or per-seed failures and continue where possible                                            |
 
 ### Input formats
 
@@ -125,7 +182,13 @@ Each candidate is written as an mmCIF structure under `structures/<case-index>/<
 `predictions.jsonl` contains one row per saved candidate:
 
 ```json
-{"case_id": "1abc", "seed": "1016", "sample": "0", "prediction_path": "structures/000000/1016-0.cif", "ranking_score": 0.82}
+{
+  "case_id": "1abc",
+  "seed": "1016",
+  "sample": "0",
+  "prediction_path": "structures/000000/1016-0.cif",
+  "ranking_score": 0.82
+}
 ```
 
 `ranking_score` is omitted when no comparable score is available.
@@ -181,13 +244,13 @@ Use `pipeline(model=..., device=..., dtype=..., backend=...)` to select placemen
 
 `ofold` provides one entry point for prediction, training, evaluation, and batch inference:
 
-| Command | What it does |
-| ------- | ------------ |
-| `ofold pred` | Predict structures from structures or a manifest with a local model repository |
-| `ofold infer` | Run configured batch inference through a RunnerConfig |
-| `ofold train` | Train through a RunnerConfig |
-| `ofold eval` | Evaluate validation/test splits or saved predictions through a RunnerConfig |
-| `ofold --version` | Print the installed version |
+| Command           | What it does                                                                   |
+| ----------------- | ------------------------------------------------------------------------------ |
+| `ofold pred`      | Predict structures from structures or a manifest with a local model repository |
+| `ofold infer`     | Run configured batch inference through a RunnerConfig                          |
+| `ofold train`     | Train through a RunnerConfig                                                   |
+| `ofold eval`      | Evaluate validation/test splits or saved predictions through a RunnerConfig    |
+| `ofold --version` | Print the installed version                                                    |
 
 `ofold evaluate` is an alias for `ofold eval`, and `python -m ofold` invokes the same CLI.
 Run `ofold <command> --help` for all options.

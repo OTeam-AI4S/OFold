@@ -1,0 +1,127 @@
+model,task,metric,protocol,numerator,shared_targets,score_pct_or_lddt
+AlphaFold 3,interface_protein_protein,success_rate,foldbench-clash-top1-v1,187,266,70.3008
+AlphaFold 3,interface_protein_protein,success_rate,foldbench-clash-best-v1,204,266,76.6917
+AlphaFold 3,interface_protein_protein,success_rate,native-foldbench-best-v1,204,266,76.6917
+OpenDDE v1,interface_protein_protein,success_rate,foldbench-clash-top1-v1,190,266,71.4286
+OpenDDE v1,interface_protein_protein,success_rate,foldbench-clash-best-v1,200,266,75.1880
+OpenDDE v1,interface_protein_protein,success_rate,native-foldbench-best-v1,202,266,75.9398
+Protenix v1,interface_protein_protein,success_rate,foldbench-clash-top1-v1,177,266,66.5414
+Protenix v1,interface_protein_protein,success_rate,foldbench-clash-best-v1,203,266,76.3158
+Protenix v1,interface_protein_protein,success_rate,native-foldbench-best-v1,207,266,77.8195
+Mol-1,interface_protein_protein,success_rate,foldbench-clash-top1-v1,191,266,71.8045
+Mol-1,interface_protein_protein,success_rate,foldbench-clash-best-v1,208,266,78.1955
+Mol-1,interface_protein_protein,success_rate,native-foldbench-best-v1,210,266,78.9474
+Boltz-2,interface_protein_protein,success_rate,foldbench-clash-top1-v1,181,266,68.0451
+Boltz-2,interface_protein_protein,success_rate,foldbench-clash-best-v1,205,266,77.0677
+Boltz-2,interface_protein_protein,success_rate,native-foldbench-best-v1,206,266,77.4436
+OFold-Medium,interface_protein_protein,success_rate,foldbench-clash-top1-v1,182,266,68.4211
+OFold-Medium,interface_protein_protein,success_rate,foldbench-clash-best-v1,210,266,78.9474
+OFold-Medium,interface_protein_protein,success_rate,native-foldbench-best-v1,210,266,78.9474
+OFold-High,interface_protein_protein,success_rate,foldbench-clash-top1-v1,198,266,74.4361
+OFold-High,interface_protein_protein,success_rate,foldbench-clash-best-v1,217,266,81.5789
+OFold-High,interface_protein_protein,success_rate,native-foldbench-best-v1,217,266,81.5789
+AlphaFold 3,interface_protein_dna,success_rate,foldbench-clash-top1-v1,195,326,59.8160
+AlphaFold 3,interface_protein_dna,success_rate,foldbench-clash-best-v1,260,326,79.7546
+AlphaFold 3,interface_protein_dna,success_rate,native-foldbench-best-v1,276,326,84.6626
+OpenDDE v1,interface_protein_dna,success_rate,foldbench-clash-top1-v1,110,326,33.7423
+OpenDDE v1,interface_protein_dna,success_rate,foldbench-clash-best-v1,219,326,67.1779
+OpenDDE v1,interface_protein_dna,success_rate,native-foldbench-best-v1,273,326,83.7423
+Protenix v1,interface_protein_dna,success_rate,foldbench-clash-top1-v1,198,326,60.7362
+Protenix v1,interface_protein_dna,success_rate,foldbench-clash-best-v1,259,326,79.4479
+Protenix v1,interface_protein_dna,success_rate,native-foldbench-best-v1,268,326,82.2086
+Mol-1,interface_protein_dna,success_rate,foldbench-clash-top1-v1,210,326,64.4172
+Mol-1,interface_protein_dna,success_rate,foldbench-clash-best-v1,249,326,76.3804
+Mol-1,interface_protein_dna,success_rate,native-foldbench-best-v1,265,326,81.2883
+Boltz-2,interface_protein_dna,success_rate,foldbench-clash-top1-v1,177,326,54.2945
+Boltz-2,interface_protein_dna,success_rate,foldbench-clash-best-v1,235,326,72.0859
+Boltz-2,interface_protein_dna,success_rate,native-foldbench-best-v1,259,326,79.4479
+OFold-Medium,interface_protein_dna,success_rate,foldbench-clash-top1-v1,225,326,69.0184
+OFold-Medium,interface_protein_dna,success_rate,foldbench-clash-best-v1,261,326,80.0613
+OFold-Medium,interface_protein_dna,success_rate,native-foldbench-best-v1,267,326,81.9018
+OFold-High,interface_protein_dna,success_rate,foldbench-clash-top1-v1,243,326,74.5399
+OFold-High,interface_protein_dna,success_rate,foldbench-clash-best-v1,278,326,85.2761
+OFold-High,interface_protein_dna,success_rate,native-foldbench-best-v1,284,326,87.1166
+AlphaFold 3,interface_protein_rna,success_rate,foldbench-clash-top1-v1,25,66,37.8788
+AlphaFold 3,interface_protein_rna,success_rate,foldbench-clash-best-v1,40,66,60.6061
+AlphaFold 3,interface_protein_rna,success_rate,native-foldbench-best-v1,45,66,68.1818
+OpenDDE v1,interface_protein_rna,success_rate,foldbench-clash-top1-v1,11,66,16.6667
+OpenDDE v1,interface_protein_rna,success_rate,foldbench-clash-best-v1,34,66,51.5152
+OpenDDE v1,interface_protein_rna,success_rate,native-foldbench-best-v1,50,66,75.7576
+Protenix v1,interface_protein_rna,success_rate,foldbench-clash-top1-v1,22,66,33.3333
+Protenix v1,interface_protein_rna,success_rate,foldbench-clash-best-v1,40,66,60.6061
+Protenix v1,interface_protein_rna,success_rate,native-foldbench-best-v1,49,66,74.2424
+Mol-1,interface_protein_rna,success_rate,foldbench-clash-top1-v1,27,66,40.9091
+Mol-1,interface_protein_rna,success_rate,foldbench-clash-best-v1,41,66,62.1212
+Mol-1,interface_protein_rna,success_rate,native-foldbench-best-v1,47,66,71.2121
+Boltz-2,interface_protein_rna,success_rate,foldbench-clash-top1-v1,20,66,30.3030
+Boltz-2,interface_protein_rna,success_rate,foldbench-clash-best-v1,37,66,56.0606
+Boltz-2,interface_protein_rna,success_rate,native-foldbench-best-v1,49,66,74.2424
+OFold-Medium,interface_protein_rna,success_rate,foldbench-clash-top1-v1,22,66,33.3333
+OFold-Medium,interface_protein_rna,success_rate,foldbench-clash-best-v1,47,66,71.2121
+OFold-Medium,interface_protein_rna,success_rate,native-foldbench-best-v1,50,66,75.7576
+OFold-High,interface_protein_rna,success_rate,foldbench-clash-top1-v1,32,66,48.4848
+OFold-High,interface_protein_rna,success_rate,foldbench-clash-best-v1,54,66,81.8182
+OFold-High,interface_protein_rna,success_rate,native-foldbench-best-v1,58,66,87.8788
+AlphaFold 3,interface_protein_ligand,success_rate,foldbench-clash-top1-v1,333,545,61.1009
+AlphaFold 3,interface_protein_ligand,success_rate,foldbench-clash-best-v1,394,545,72.2936
+AlphaFold 3,interface_protein_ligand,success_rate,native-foldbench-best-v1,394,545,72.2936
+OpenDDE v1,interface_protein_ligand,success_rate,foldbench-clash-top1-v1,299,545,54.8624
+OpenDDE v1,interface_protein_ligand,success_rate,foldbench-clash-best-v1,372,545,68.2569
+OpenDDE v1,interface_protein_ligand,success_rate,native-foldbench-best-v1,372,545,68.2569
+Protenix v1,interface_protein_ligand,success_rate,foldbench-clash-top1-v1,336,545,61.6514
+Protenix v1,interface_protein_ligand,success_rate,foldbench-clash-best-v1,393,545,72.1101
+Protenix v1,interface_protein_ligand,success_rate,native-foldbench-best-v1,393,545,72.1101
+Mol-1,interface_protein_ligand,success_rate,foldbench-clash-top1-v1,342,545,62.7523
+Mol-1,interface_protein_ligand,success_rate,foldbench-clash-best-v1,379,545,69.5413
+Mol-1,interface_protein_ligand,success_rate,native-foldbench-best-v1,379,545,69.5413
+Boltz-2,interface_protein_ligand,success_rate,foldbench-clash-top1-v1,322,545,59.0826
+Boltz-2,interface_protein_ligand,success_rate,foldbench-clash-best-v1,391,545,71.7431
+Boltz-2,interface_protein_ligand,success_rate,native-foldbench-best-v1,391,545,71.7431
+OFold-Medium,interface_protein_ligand,success_rate,foldbench-clash-top1-v1,323,545,59.2661
+OFold-Medium,interface_protein_ligand,success_rate,foldbench-clash-best-v1,397,545,72.8440
+OFold-Medium,interface_protein_ligand,success_rate,native-foldbench-best-v1,397,545,72.8440
+OFold-High,interface_protein_ligand,success_rate,foldbench-clash-top1-v1,374,545,68.6239
+OFold-High,interface_protein_ligand,success_rate,foldbench-clash-best-v1,443,545,81.2844
+OFold-High,interface_protein_ligand,success_rate,native-foldbench-best-v1,443,545,81.2844
+AlphaFold 3,monomer_protein,mean_lddt,top1,283.671,322,0.8810
+AlphaFold 3,monomer_protein,mean_lddt,best,286.956,322,0.8912
+OpenDDE v1,monomer_protein,mean_lddt,top1,286.434,322,0.8895
+OpenDDE v1,monomer_protein,mean_lddt,best,289.316,322,0.8985
+Protenix v1,monomer_protein,mean_lddt,top1,285.361,322,0.8862
+Protenix v1,monomer_protein,mean_lddt,best,289.479,322,0.8990
+Mol-1,monomer_protein,mean_lddt,top1,287.832,322,0.8939
+Mol-1,monomer_protein,mean_lddt,best,291.415,322,0.9050
+Boltz-2,monomer_protein,mean_lddt,top1,277.088,322,0.8605
+Boltz-2,monomer_protein,mean_lddt,best,281.319,322,0.8737
+OFold-Medium,monomer_protein,mean_lddt,top1,284.416,322,0.8833
+OFold-Medium,monomer_protein,mean_lddt,best,289.090,322,0.8978
+OFold-High,monomer_protein,mean_lddt,top1,286.563,322,0.8899
+OFold-High,monomer_protein,mean_lddt,best,290.521,322,0.9022
+AlphaFold 3,monomer_dna,mean_lddt,top1,7.052,14,0.5037
+AlphaFold 3,monomer_dna,mean_lddt,best,8.095,14,0.5782
+OpenDDE v1,monomer_dna,mean_lddt,top1,7.025,14,0.5018
+OpenDDE v1,monomer_dna,mean_lddt,best,8.115,14,0.5796
+Protenix v1,monomer_dna,mean_lddt,top1,8.056,14,0.5754
+Protenix v1,monomer_dna,mean_lddt,best,8.518,14,0.6084
+Mol-1,monomer_dna,mean_lddt,top1,7.543,14,0.5388
+Mol-1,monomer_dna,mean_lddt,best,8.251,14,0.5894
+Boltz-2,monomer_dna,mean_lddt,top1,8.375,14,0.5982
+Boltz-2,monomer_dna,mean_lddt,best,9.325,14,0.6661
+OFold-Medium,monomer_dna,mean_lddt,top1,7.739,14,0.5528
+OFold-Medium,monomer_dna,mean_lddt,best,8.164,14,0.5831
+OFold-High,monomer_dna,mean_lddt,top1,9.072,14,0.6480
+OFold-High,monomer_dna,mean_lddt,best,10.678,14,0.7627
+AlphaFold 3,monomer_rna,mean_lddt,top1,8.965,15,0.5977
+AlphaFold 3,monomer_rna,mean_lddt,best,10.011,15,0.6674
+OpenDDE v1,monomer_rna,mean_lddt,top1,9.556,15,0.6371
+OpenDDE v1,monomer_rna,mean_lddt,best,10.061,15,0.6707
+Protenix v1,monomer_rna,mean_lddt,top1,9.659,15,0.6439
+Protenix v1,monomer_rna,mean_lddt,best,10.683,15,0.7122
+Mol-1,monomer_rna,mean_lddt,top1,4.437,15,0.2958
+Mol-1,monomer_rna,mean_lddt,best,4.707,15,0.3138
+Boltz-2,monomer_rna,mean_lddt,top1,9.995,15,0.6663
+Boltz-2,monomer_rna,mean_lddt,best,10.912,15,0.7275
+OFold-Medium,monomer_rna,mean_lddt,top1,9.221,15,0.6147
+OFold-Medium,monomer_rna,mean_lddt,best,10.015,15,0.6677
+OFold-High,monomer_rna,mean_lddt,top1,11.682,15,0.7788
+OFold-High,monomer_rna,mean_lddt,best,12.148,15,0.8099
