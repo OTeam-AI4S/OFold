@@ -114,10 +114,13 @@ GSHCKNPAGSHCKNPAGSHCKNPAGS
 >B
 AGCKHSPGNCKHSPAGCKNHSPAGCKHS
 EOF
-ofold pred -i protein.fasta -m medium -o ./output
+ofold pred -i protein.fasta -m medium -o ./output --no-template-search
 ```
 
 The FASTA file works from any directory, with or without the source tree (`examples/` is not part of the installed package).
+Automatic protein MSA search sends the sequences to the ColabFold MMseqs2 service; add `--no-search` to stay offline.
+Template search needs `hmmsearch`, `kalign` and the PDB SEQRES database, so the command above skips it with `--no-template-search`.
+To enable it, run `ofold download --databases` and drop the flag (see the [search guide](ofold/search/README.md)).
 
 `medium` / `high` / `high-constraint` are aliases for [oteam/ofold-medium](https://huggingface.co/oteam/ofold-medium), [oteam/ofold-high](https://huggingface.co/oteam/ofold-high), and [oteam/ofold-high-constraint](https://huggingface.co/oteam/ofold-high-constraint); full repository ids and local directories are also accepted.
 Hugging Face repositories are cached under `~/.cache/ofold/models` (override with `OFOLD_CACHE_DIR`); local repository paths are used directly without network access.
@@ -183,6 +186,9 @@ ofold pred -i INPUT -m MODEL -o OUTPUT [options]
 | `--rank-by SCORE`                                    | Rank candidates by a named prediction score and its preferred direction                                        |
 | `--msa-index FILE`                                   | Indexed MSA mapping JSON file                                                                                  |
 | `--msa-root DIR`                                     | Root directory of indexed MSA entries                                                                          |
+| `--no-search`                                        | Disable automatic MSA and structural-template search when evidence is missing                                  |
+| `--no-msa-search`                                    | Disable automatic protein/RNA/DNA MSA search                                                                   |
+| `--no-template-search`                               | Disable automatic structural-template search                                                                   |
 | `--search-cache-dir DIR`                             | Cache directory for searched alignments and downloaded template structures                                     |
 | `--search-database-dir DIR`                          | Directory holding default search databases (RNA, PDB SEQRES)                                                   |
 | `--dna-database FILE`                                | DNA search database for automatic DNA MSA search (repeatable)                                                  |
@@ -205,8 +211,10 @@ A directory or glob selects matching native artifacts when available and matchin
 Pass a protein FASTA file (`.fa`, `.faa`, `.fasta`, `.seq`) for one complex, or pass a JSON/JSONL recipe or manifest for protein, RNA, DNA, SMILES, CCD, covalent bond, modification, and constraint inputs:
 
 ```shell
-ofold pred -i examples/complex.json -m medium -o ./output
+ofold pred -i examples/complex.json -m medium -o ./output --no-search
 ```
+
+Pass `--no-search` for bundled examples unless DNA/template search databases and tools are configured (see the [search guide](ofold/search/README.md)).
 
 ### JSON / JSONL manifest and constraint specification
 
@@ -397,14 +405,28 @@ See the [results guide](ofold/results/README.md) for score values and candidate 
 
 ### MSA and template evidence
 
-Pass prepared protein or RNA alignments as `msa=` and aligned protein templates as `templates=` in a pipeline call.
+Pass prepared protein, RNA or DNA alignments as `msa=` and aligned protein, RNA or DNA templates as `templates=` in a pipeline call.
 In manifests and Runner splits, `msa` accepts a native MSA collection, an A3M or aligned FASTA path for a single matching entity, or an object with `path` and `entity_id`.
 The optional `templates` field points to a native template artifact.
-An explicit MSA takes precedence over indexed evidence.
+Explicit MSA and template evidence always takes precedence over automatic search and indexed evidence.
+
+`entity_id` names an entity, not a chain.
+A chain id such as `A` is an instance; copies like `{"id": ["A", "B"], ...}` are two instances of one entity, and both receive its MSA.
+In an `entities` recipe, entities are numbered `"1"`, `"2"`, ... in list order, so `{"path": "msa/1.a3m", "entity_id": "1"}` applies to the first row, whatever its chain ids.
+For a structure input, use the entity id stored in the structure.
+An unknown `entity_id` raises `msa_entity_unknown`.
+An exact `MsaCollection` keeps all of its rows in the prepared input, but the model draws rows from it again on every recycle, so the rows used can differ from pass to pass.
+
+When evidence is missing, `ofold pred` and the Runner search automatically by default:
+protein MSAs through the ColabFold MMseqs2 HTTP service, RNA/DNA MSAs through local HMMER (`nhmmer`/`hmmbuild`/`hmmalign`) against configured databases, and structural templates through `hmmsearch` against the PDB SEQRES database plus `kalign` alignment and mmCIF retrieval.
+RNA defaults use the clustered AlphaFold 3 RNA databases under the search database directory; DNA requires explicit DNA databases via `--dna-database` or `search.nucleic.dna_databases` and otherwise raises a structured database-missing error.
+Configure cache and database directories with `OFOLD_SEARCH_CACHE` / `OFOLD_SEARCH_DATABASE` or the search options, and disable any part with `--no-search`, `--no-msa-search`, or `--no-template-search`.
+Automatic template search is skipped when neither the model nor the processor supports templates; explicit templates remain rejected when the model has no template configuration.
+Low-level dataset and record loaders keep search opt-in (`search=None`).
 
 For indexed MSA directories, pass `--msa-index` and `--msa-root` to `ofold pred`, or configure `msa_index` and `msa_root` on a Runner split.
 The index maps each instance's query sequence to a directory under the MSA root containing `pairing.a3m` and `non_pairing.a3m`.
-See the [MSA guide](ofold/msa/README.md) and [template guide](ofold/templates/README.md) for input formats and preparation.
+See the [search guide](ofold/search/README.md), [MSA guide](ofold/msa/README.md), and [template guide](ofold/templates/README.md) for input formats, preparation, tools and databases.
 
 ## Python API
 
@@ -492,6 +514,7 @@ Training, evaluation, and inference share the same `Runner` implementation; see 
 - [Runners](ofold/runners)
 - [I/O](ofold/io)
 - [Chemistry](ofold/chemistry)
+- [Search](ofold/search)
 - [MSA](ofold/msa)
 - [Templates](ofold/templates)
 - [Metrics](ofold/metrics)

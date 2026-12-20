@@ -39,6 +39,7 @@ from ..data.crop import Cropper, crop_token_layout
 from ..data.molecular import ELEMENTS, BondKind, BondOrigin, EntityType, MolecularSystem, MonomerType
 from ..data.structure import Structure
 from ..data.tokenization import (
+    CLASS_MONOMER,
     TOKEN_INDEX,
     TOKENS,
     Encoding,
@@ -113,7 +114,8 @@ _GAP = TOKEN_INDEX["-"]
 _MSA_TOKEN_ALIASES = np.arange(len(TOKENS), dtype=np.uint8)
 _MSA_TOKEN_ALIASES[[TOKEN_INDEX[letter] for letter in "BZUJO"]] = [TOKEN_INDEX[letter] for letter in "DECXX"]
 _MSA_LETTER_CLASSES = {
-    monomer: _MSA_TOKEN_ALIASES[encode_sequence("".join(map(chr, range(128))), monomer)] for monomer in (_PROTEIN, _RNA)
+    monomer: _MSA_TOKEN_ALIASES[encode_sequence("".join(map(chr, range(128))), monomer)]
+    for monomer in (_PROTEIN, _RNA, _DNA)
 }
 _METALS = frozenset({3, 4, *range(11, 14), *range(19, 32), *range(37, 52), *range(55, 85), *range(87, 119)})
 # Van der Waals radii by atomic number (RDKit's periodic table, as upstream).
@@ -231,10 +233,10 @@ class OFoldProcessor(Processor):
 
         Args:
             structure: Structure to fold.
-            msa: MSA pools by instance, an exact plan, or ``None``. Pools are used for protein and RNA chains with
+            msa: MSA pools by instance, an exact plan, or ``None``. Pools are used for protein, RNA and DNA chains with
                 more than four residues. When cropping with MSA evidence, supply pools.
             templates: Templates aligned to the structure. The first ``config.max_templates`` aligned templates
-                are used for each protein chain with more than four residues.
+                are used for each protein, RNA or DNA chain with more than four residues.
             tfg_guidance: Whether to prepare geometry for training-free guidance.
             constraints: Explicit user distance restraints. Nonempty constraints prepare TFG geometry even when
                 ``tfg_guidance`` is false.
@@ -484,8 +486,8 @@ def _atom_names(system: MolecularSystem, atoms: NDArray[np.int64]) -> list[str]:
 
 
 def _msa_chains(system: MolecularSystem, min_evidence_chain_length: int) -> NDArray[np.bool_]:
-    r"""Per instance, whether its MSA is read for protein and RNA chains."""
-    return np.isin(instance_monomer(system), (_PROTEIN, _RNA)) & (
+    r"""Per instance, whether its MSA is read for protein, RNA and DNA chains."""
+    return np.isin(instance_monomer(system), (_PROTEIN, _RNA, _DNA)) & (
         np.diff(system.instance_component_ptr) >= min_evidence_chain_length
     )
 
@@ -810,9 +812,13 @@ def _template_features(
     distogram_config: OFoldTemplateDistogramConfig,
 ) -> OFoldTemplateFeatures:
     r"""
-    Per protein chain of more than four residues, fill up to ``max_templates`` of the four template slots. Unaligned
-    tokens in a filled slot read gap. Empty features use gap in slot 0 and ``A`` in the remaining slots. Pair masks
-    keep token pairs placed in one frame of one template.
+    Per protein, RNA and DNA chain of more than four residues, fill up to ``max_templates`` of the four template
+    slots. Unaligned tokens in a filled slot read gap. Empty features use gap in slot 0 and ``A`` in the remaining
+    slots. Pair masks keep token pairs placed in one frame of one template.
+
+    Protein residues gather ``N, CA, C, CB``; nucleic residues gather ``C4', C1', C3', C1'`` into the same four-slot
+    layout so the shared geometry reads ``C1'`` as the frame origin and pseudo-beta with ``C1' -> C3'`` and
+    ``C1' -> C4'`` spanning the backbone frame.
     """
     num_template_slots = OFoldTemplateConfig.num_template_slots
     if not 0 <= max_templates <= num_template_slots:
@@ -822,7 +828,7 @@ def _template_features(
     position = layout.token_component - pointer[token_instance]
     chosen: dict[int, list] = {}
     for index, template in enumerate(templates):
-        resolved = resolve_template(template, system, monomer_types=(_PROTEIN,))
+        resolved = resolve_template(template, system, monomer_types=(_PROTEIN, _RNA, _DNA))
         placed: dict[int, list] = {}
         for alignment, frame in zip(resolved, template_alignment_frames(resolved)):
             chain = template.coordinates.chains[alignment.template_instance_id]
@@ -846,7 +852,9 @@ def _template_features(
                 packed_frame = packed.setdefault((index, frame), len(packed))
                 for target, source in pairs:
                     hit = tokens[position[tokens] == target]
-                    positions[slot, hit], present[slot, hit] = template_atoms(chain, source, ("N", "CA", "C", "CB"))
+                    monomer = MonomerType(int(CLASS_MONOMER[int(chain.token_class[source])]))
+                    atom_names = ("C4'", "C1'", "C3'", "C1'") if monomer in (_RNA, _DNA) else ("N", "CA", "C", "CB")
+                    positions[slot, hit], present[slot, hit] = template_atoms(chain, source, atom_names)
                     residue[slot, hit] = chain.token_class[source]
                     frame_of[slot, hit] = packed_frame
     work_dtype = torch.promote_types(dtype, torch.float32)
@@ -877,9 +885,12 @@ def _template_features(
 
 def _template_geometry(positions: Tensor, mask: Tensor, residue: Tensor) -> tuple[Tensor, Tensor, Tensor, Tensor]:
     r"""
-    Upstream's template geometry from N, CA, C, CB: the pseudo-β (CA for glycine) with its mask, the unit vector of
-    every CA in each residue's backbone frame (``e1 = (C − CA)/(|C − CA| + ε)``, ``e2`` the normalised N − CA
-    component orthogonal to it, ``ε = 1e-6`` also in the vector norm) and the frame mask by atom presence.
+    Upstream's template geometry from four backbone slots.
+
+    For protein slots ``(N, CA, C, CB)`` the pseudo-β (CA for glycine) is ``CB``; for nucleic slots laid out as
+    ``(C4', C1', C3', C1')`` it is ``C1'``. The unit vector of every frame origin in each residue's backbone frame is
+    computed from ``e1 = (C - CA)/(|C - CA| + ε)`` and ``e2`` the normalised ``N - CA`` component orthogonal to it
+    (``ε = 1e-6`` also in the vector norm), with the frame mask by atom presence.
     """
     nitrogen, alpha, carbon, beta = positions.unbind(dim=-2)
     nitrogen_mask, alpha_mask, carbon_mask, beta_mask = mask.unbind(dim=-1)

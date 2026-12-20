@@ -1,0 +1,10 @@
+# STOCKHOLM 1.0
+#=GF AU HMMER 3.3.2
+#=GF SQ 3
+#=GS query_0 DE query
+#=GS 5b83_A/77-152 DE [subseq from] mol:protein length:304 tetra ubiquitin
+#=GS 1pga_A/1-56 DE [subseq from] mol:protein length:56 PROTEIN G
+query_0        ACDEFG
+5b83_A/77-152  AC-DEF
+1pga_A/1-56    ACDE-F
+//

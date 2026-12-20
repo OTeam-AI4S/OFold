@@ -531,6 +531,8 @@ class Runner(dl.Runner):
                 "assembly": split_config.assembly,
                 "msa_index": split_config.msa_index,
                 "msa_root": split_config.msa_root,
+                "search": self.config.search,
+                "search_templates": self._supports_templates(),
             }
             if split in infer_splits:
                 if split_config.sampling is not None:
@@ -584,6 +586,12 @@ class Runner(dl.Runner):
                 **dataset_options,
             )
         return datasets
+
+    def _supports_templates(self) -> bool:
+        r"""Whether the model or processor can consume template evidence."""
+        model_template = getattr(getattr(self.model, "config", None), "template", None)
+        processor_distogram = getattr(getattr(self.processor, "config", None), "template_distogram", None)
+        return model_template is not None or processor_distogram is not None
 
     def _discard_pending_optimizer_step(self, remainder: int | None = None) -> None:
         super()._discard_pending_optimizer_step(remainder)
@@ -812,6 +820,8 @@ class Runner(dl.Runner):
                             assembly=split_config.assembly,
                             msa_loader=msa_loader,
                             allow_incomplete=allow_incomplete,
+                            search=self.config.search,
+                            search_templates=self._supports_templates(),
                         )
                         input_error = case.error
                         if input_error is not None and case.structure is None and record.target_path is None:

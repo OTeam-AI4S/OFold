@@ -33,6 +33,7 @@ from danling.runners.config import CompileConfig as DanlingCompileConfig
 from danling.runners.config import DdpConfig as DanlingDdpConfig
 
 from ..modules.backend.resolve import resolve_config_backend
+from ..search import SearchConfig
 
 _INFER_DTYPES = frozenset({"float32", "fp32", "float16", "fp16", "bfloat16", "bf16", "float64", "fp64"})
 DEFAULT_EVAL_METRICS: tuple[str, ...] = (
@@ -142,6 +143,15 @@ class EvalConfig(chanfig.Config):
         self.metrics = tuple(dict.fromkeys(parsed))
 
 
+def _as_search_config(value: Any) -> SearchConfig:
+    r"""Normalize a mapping, config or existing ``SearchConfig`` into a typed search configuration."""
+    if isinstance(value, SearchConfig):
+        return value
+    if isinstance(value, Mapping):
+        return SearchConfig(value)
+    raise TypeError("search configuration must be a mapping or SearchConfig")
+
+
 class DdpConfig(DanlingDdpConfig):
     r"""DDP options whose unused-parameter default may follow the objective."""
 
@@ -231,6 +241,7 @@ class RunnerConfig(dl.RunnerConfig):
     infer_splits: Sequence[str] | str | None = None
     infer: InferConfig = InferConfig()
     eval: EvalConfig = EvalConfig()
+    search: SearchConfig = SearchConfig()
     data: DataConfig = DataConfig()
     ddp: DdpConfig = DdpConfig()
     compile: CompileConfig = CompileConfig()
@@ -242,6 +253,7 @@ class RunnerConfig(dl.RunnerConfig):
         self.data = DataConfig(self.data)
         self.infer = InferConfig(self.infer)
         self.eval = EvalConfig(self.eval)
+        self.search = _as_search_config(self.search)
         self.compile = CompileConfig(self.compile)
         resolve_config_backend(self.backend)
 
@@ -250,6 +262,7 @@ class RunnerConfig(dl.RunnerConfig):
         self.data = DataConfig(self.data)
         self.infer = InferConfig(self.infer)
         self.eval = EvalConfig(self.eval)
+        self.search = _as_search_config(self.search)
         self.compile = CompileConfig(self.compile)
         super().post()
         resolve_config_backend(self.backend)

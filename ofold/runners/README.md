@@ -49,6 +49,44 @@ The automatic cropper is added only to training splits; other scientific options
 Validation evaluates the same objective without a parameter update.
 Use a pipeline for full structure prediction or generation.
 
+## Automatic MSA and Template Search
+
+At the CLI and Runner boundary, missing MSA pools and structural templates are searched automatically for protein,
+RNA and DNA chains. Explicit evidence takes precedence: manifest `msa`/`templates`, indexed MSAs, and caller-supplied
+pools or templates are used unchanged, and search fills only the remaining entities. Low-level `InferenceDataset` and
+`StructureRecord.load_input` keep search opt-in via `search=True` or a `SearchConfig`/mapping (`search=None` disables
+it).
+
+In a Runner YAML, configure search under `search`:
+
+```yaml
+search:
+  enabled: true
+  msa: true
+  templates: true
+  cache_dir: ~/.cache/ofold/search
+  database_dir: ~/.cache/ofold/databases
+  nucleic:
+    dna_databases: [dna_database.fasta]
+  protein:
+    email: user@example.org
+  template:
+    seqres_database: pdb_seqres_20261001.fasta
+    max_templates: 4
+```
+
+`ofold pred` accepts the corresponding switches: `--no-search`, `--no-msa-search`, `--no-template-search`,
+`--search-cache-dir`, `--search-database-dir`, repeatable `--dna-database`, `--seqres-database`, `--search-email`,
+and `--search-max-templates`. The cache and database directory defaults honor `OFOLD_SEARCH_CACHE` and
+`OFOLD_SEARCH_DATABASE`.
+
+Protein MSA search uses the ColabFold MMseqs2 HTTP service. RNA/DNA MSA search uses local `nhmmer`/`hmmbuild`/
+`hmmalign` and the configured RNA databases (or explicit DNA databases). Template search uses `hmmsearch`/`hmmbuild`/
+`kalign`, the PDB SEQRES database, and downloaded or locally cached mmCIF templates. Missing tools, databases or
+services raise structured search errors. Automatic template search is skipped when neither the model nor the processor
+consumes templates; explicit template evidence is still rejected when the model is configured without templates.
+See the [search guide](../search/README.md) for sources, caching and tool requirements.
+
 ## Sequences and ligands
 
 A protein FASTA file (`.fa`, `.faa`, `.fasta`, `.seq`) describes one complex. Each record names one chain.

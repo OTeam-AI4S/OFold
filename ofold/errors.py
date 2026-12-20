@@ -895,6 +895,17 @@ _TABLE = [
         "incompatible placement frames",
     ),
     *_raise(
+        "search_binary_missing search_database_missing",
+        UNS,
+        "an external search binary, reference database or configured DNA database is unavailable",
+    ),
+    *_raise(
+        "search_process_failed search_network_failed",
+        RES,
+        "an external sequence/template search tool or service ended without a result",
+    ),
+    *_raise("search_output_invalid", CON, "external MSA or template search output does not match the expected grammar"),
+    *_raise(
         "smiles_syntax cx_conflicting_declaration invalid_stereo_class", CON, "OpenSMILES / ChemAxon CX", r"C/C(\F)=C/F"
     ),
     *_raise("smiles_chemistry", CON, "the string admits no valence or Kekulé structure (RDKit sanitization)"),

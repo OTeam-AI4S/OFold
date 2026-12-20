@@ -41,10 +41,11 @@ from ..chemistry.definitions import Definitions
 from ..data.crop import Cropper, instance_anchored_crop, interface_anchored_crop
 from ..data.molecular import MonomerType
 from ..data.structure import Structure
-from ..errors import ContradictionError, InsufficientInformationError, InvalidRequestError, RequestRef, fail
+from ..errors import OFoldError, RequestRef, fail
 from ..io import load_structure_with_definitions, read_source, read_structure
 from ..msa import MSA, IndexedMsaLoader, MsaCollection, read_msa
 from ..pipelines.input import PROTEIN_FASTA_SUFFIXES, entity_pools, resolve_msa_input, resolve_structure_input
+from ..search import SearchConfig, search_missing_evidence
 from ..templates import Template, load_templates
 from .formats import (
     EntityMsaSpec,
@@ -139,8 +140,17 @@ class StructureRecord:
         allow_incomplete: bool = False,
         structure_loader: StructureLoader | None = None,
         draw_index: int = 0,
+        search: SearchConfig | Mapping[str, Any] | bool | None = None,
+        search_templates: bool = True,
     ) -> InferenceCase:
-        r"""Read input evidence without opening the target, retaining any valid implicit reference."""
+        r"""
+        Read input evidence without opening the target, retaining any valid implicit reference.
+
+        ``search`` is opt-in at this low-level boundary. When configured (``True`` or a ``SearchConfig``), missing
+        MSA pools and templates are searched as a fallback; explicit manifest/indexed MSA and template artifacts take
+        precedence. ``search_templates=False`` skips automatic template search while leaving explicit templates
+        intact.
+        """
         structure = None
         definitions = None
         try:
@@ -154,6 +164,18 @@ class StructureRecord:
                 structure = structure_loader(self.structure_path, assembly=assembly, draw_index=draw_index)
             msa = _load_msa(structure, self.msa, self.entity_msa, msa_loader) if include_msa else None
             templates = load_templates(self.templates) if self.templates is not None else None
+            search_config = _resolve_search_config(search)
+            if search_config is not None:
+                evidence = search_missing_evidence(
+                    structure,
+                    msa=msa,
+                    templates=templates,
+                    config=search_config,
+                    include_msa=include_msa,
+                    include_templates=search_templates,
+                )
+                msa = evidence.msa
+                templates = evidence.templates
             constraints = None
             if self.constraint is not None:
                 from ..pipelines.constraints import constraints_from_external
@@ -171,7 +193,7 @@ class StructureRecord:
                 resolve_interaction_constraints(parsed_ic, structure.system)
                 if not parsed_ic.is_empty:
                     interaction_constraints = parsed_ic
-        except (ContradictionError, InsufficientInformationError, InvalidRequestError) as error:
+        except OFoldError as error:
             if not allow_incomplete:
                 raise
             return InferenceCase(
@@ -274,6 +296,7 @@ class StructureDataset(Dataset):
     Each record's MSA takes precedence over the sequence index. Set ``assembly`` to select a biological
     assembly for raw inputs and targets. Native artifacts retain their stored instances.
     An explicit processor generator takes precedence over the per-sample stream derived from ``seed``.
+    ``search`` is opt-in at this low-level boundary and enables automatic MSA/template search fallback when set.
     """
 
     def __init__(
@@ -287,6 +310,8 @@ class StructureDataset(Dataset):
         msa_root: str | os.PathLike[str] | None = None,
         seed: int | None = None,
         structure_loader: StructureLoader | None = None,
+        search: SearchConfig | Mapping[str, Any] | bool | None = None,
+        search_templates: bool = True,
     ) -> None:
         self.records = resolve_records(source)
         self.processor = processor
@@ -295,6 +320,8 @@ class StructureDataset(Dataset):
         self.processor_kwargs = dict(processor_kwargs or {})
         self.msa_loader = build_msa_loader(msa_index, msa_root)
         self.seed = seed
+        self.search = search
+        self.search_templates = search_templates
         self._epoch = torch.zeros((), dtype=torch.int64).share_memory_()
 
     def __len__(self) -> int:
@@ -334,6 +361,8 @@ class StructureDataset(Dataset):
                 msa_loader=self.msa_loader,
                 structure_loader=self.structure_loader,
                 draw_index=random_index,
+                search=self.search,
+                search_templates=self.search_templates,
             )
             if self.seed is not None and options.get("generator") is None:
                 options["generator"] = np.random.default_rng(self.seed + random_index)
@@ -381,6 +410,8 @@ class SampledStructureDataset(StructureDataset):
         sampling_seed: int = 1016,
         seed: int | None = None,
         structure_loader: StructureLoader | None = None,
+        search: SearchConfig | Mapping[str, Any] | bool | None = None,
+        search_templates: bool = True,
     ) -> None:
         super().__init__(
             source,
@@ -391,6 +422,8 @@ class SampledStructureDataset(StructureDataset):
             msa_root=msa_root,
             seed=seed,
             structure_loader=structure_loader,
+            search=search,
+            search_templates=search_templates,
         )
         self.entries = tuple(entries)
         if not self.entries:
@@ -475,12 +508,16 @@ class InferenceDataset(Dataset):
         msa_root: str | os.PathLike[str] | None = None,
         include_msa: bool = True,
         allow_incomplete: bool = False,
+        search: SearchConfig | Mapping[str, Any] | bool | None = None,
+        search_templates: bool = True,
     ) -> None:
         self.records = resolve_records(source)
         self.assembly = assembly
         self.msa_loader = build_msa_loader(msa_index, msa_root)
         self.include_msa = include_msa
         self.allow_incomplete = allow_incomplete
+        self.search = search
+        self.search_templates = search_templates
 
     def __len__(self) -> int:
         return len(self.records)
@@ -497,10 +534,27 @@ class InferenceDataset(Dataset):
                 msa_loader=self.msa_loader,
                 include_msa=self.include_msa,
                 allow_incomplete=self.allow_incomplete,
+                search=self.search,
+                search_templates=self.search_templates,
             )
         except Exception as error:
             error.add_note(f"dataset index={record.index}, case={record.name}, structure={record.structure_path}")
             raise
+
+
+def _resolve_search_config(
+    search: SearchConfig | Mapping[str, Any] | bool | None,
+) -> SearchConfig | None:
+    r"""Normalize the opt-in search argument: ``None``/``False`` disable, ``True`` selects defaults."""
+    if search is None or search is False:
+        return None
+    if search is True:
+        return SearchConfig()
+    if isinstance(search, SearchConfig):
+        return search
+    if isinstance(search, Mapping):
+        return SearchConfig(search)
+    raise TypeError("search must be None, bool, SearchConfig, or a mapping")
 
 
 def load_structure(path: str, *, assembly: str | None = None) -> Structure:

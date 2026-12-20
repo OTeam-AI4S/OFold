@@ -138,6 +138,7 @@ def predict(argv: Sequence[str] | None = None) -> int:
         output_dir = Path(args.output).expanduser().resolve()
         records = resolve_records(args.input)
         msa_loader = build_msa_loader(args.msa_index, args.msa_root)
+        search_config = _search_config_from_args(args)
         constraints: tuple[Any, ...] | None = None
         if args.constraints is not None:
             from .pipelines.constraints import load_constraints
@@ -153,6 +154,11 @@ def predict(argv: Sequence[str] | None = None) -> int:
             if not loaded_interactions.is_empty:
                 interaction_constraints = loaded_interactions
         folder = pipeline(model=args.model, device=device, dtype=dtype, backend=args.backend)
+        supports_templates = (
+            getattr(getattr(folder.model, "config", None), "template", None) is not None
+            or getattr(getattr(getattr(folder, "processor", None), "config", None), "template_distogram", None)
+            is not None
+        )
         resume_enabled = not bool(getattr(args, "no_resume", False))
         source = getattr(folder, "source", None)
         model_info = model_fingerprint(
@@ -175,6 +181,8 @@ def predict(argv: Sequence[str] | None = None) -> int:
                 assembly=args.assembly,
                 msa_loader=msa_loader,
                 allow_incomplete=args.allow_incomplete,
+                search=search_config,
+                search_templates=supports_templates,
             )
         except OFoldError as error:
             if not args.allow_incomplete:
@@ -673,6 +681,46 @@ def _pred_parser() -> ArgumentParser:
     )
     parser.add_argument("--msa-index", default=None, help="Indexed MSA mapping JSON file.")
     parser.add_argument("--msa-root", default=None, help="Root directory of indexed MSA entries.")
+    parser.add_argument(
+        "--no-search",
+        action="store_true",
+        help="Disable automatic MSA and structural-template search when evidence is missing.",
+    )
+    parser.add_argument(
+        "--no-msa-search",
+        action="store_true",
+        help="Disable automatic protein/RNA/DNA MSA search when evidence is missing.",
+    )
+    parser.add_argument(
+        "--no-template-search",
+        action="store_true",
+        help="Disable automatic structural-template search when evidence is missing.",
+    )
+    parser.add_argument(
+        "--search-cache-dir",
+        default=None,
+        help="Cache directory for searched MSAs and downloaded template structures.",
+    )
+    parser.add_argument(
+        "--search-database-dir",
+        default=None,
+        help="Directory holding default search databases (RNA, PDB SEQRES).",
+    )
+    parser.add_argument(
+        "--dna-database",
+        action="append",
+        default=None,
+        dest="dna_database",
+        help="DNA search database for automatic DNA MSA search (repeatable).",
+    )
+    parser.add_argument("--seqres-database", default=None, help="PDB SEQRES FASTA database for template search.")
+    parser.add_argument("--search-email", default=None, help="Contact email sent to the protein MSA service.")
+    parser.add_argument(
+        "--search-max-templates",
+        type=int,
+        default=None,
+        help="Maximum structural templates retained per entity (1-4).",
+    )
     parser.add_argument("--num-samples", type=int, default=None, help="Number of coordinate samples per seed.")
     parser.add_argument("--num-recycles", type=int, default=None, help="Number of trunk passes.")
     parser.add_argument("--num-sampling-steps", type=int, default=None, help="Number of diffusion steps.")
@@ -777,6 +825,33 @@ def _export_options_from_args(args: Namespace) -> dict[str, Any]:
         "top_k": getattr(args, "save_top_k", None),
         "rank_by": getattr(args, "rank_by", None),
     }
+
+
+def _search_config_from_args(args: Namespace) -> Any:
+    r"""Build the typed automatic-search configuration from ``ofold pred`` options."""
+    from .search import NucleicMsaConfig, ProteinMsaConfig, SearchConfig, TemplateSearchConfig
+
+    protein: dict[str, Any] = {}
+    if args.search_email is not None:
+        protein["email"] = args.search_email
+    nucleic: dict[str, Any] = {}
+    if args.dna_database:
+        nucleic["dna_databases"] = tuple(args.dna_database)
+    template: dict[str, Any] = {}
+    if args.seqres_database is not None:
+        template["seqres_database"] = args.seqres_database
+    if args.search_max_templates is not None:
+        template["max_templates"] = args.search_max_templates
+    return SearchConfig(
+        enabled=not args.no_search,
+        msa=not args.no_msa_search,
+        templates=not args.no_template_search,
+        cache_dir=args.search_cache_dir,
+        database_dir=args.search_database_dir,
+        protein=ProteinMsaConfig(protein) if protein else ProteinMsaConfig(),
+        nucleic=NucleicMsaConfig(nucleic) if nucleic else NucleicMsaConfig(),
+        template=TemplateSearchConfig(template) if template else TemplateSearchConfig(),
+    )
 
 
 def _parse_seeds(values: Sequence[str]) -> tuple[int, ...]:

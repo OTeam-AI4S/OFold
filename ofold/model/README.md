@@ -89,6 +89,10 @@ OFold provides implementations of three public interfaces:
 - `Processor` builds the model's inputs from molecular data and its supporting evidence.
 - `OFoldPipeline` combines preparation, model execution and scientific results.
 
+MSA pools can be supplied for protein, RNA and DNA chains, and structural templates can align to protein, RNA or
+DNA chains using their backbone atoms. Explicit evidence takes precedence over automatic search; see the
+[search guide](../search/README.md) for fallback search configuration.
+
 Modified polymer residues are resolved through the CCD parent mapping and retain their full atom graph; modified
 polymer components are tokenized per atom in the current released model layout. PDB export writes MODRES records for
 definition-declared modifications and normalizes exceptional atom names without changing standard PDB names.
