@@ -86,7 +86,7 @@ class OFoldPipeline:
         preparation; forward execution uses that saved policy, and postprocessing decodes the prepared input.
         Preparation uses a NumPy generator for reference-position augmentation; sampling uses a PyTorch generator.
 
-        The model accepts aligned protein templates and RNA MSA evidence.
+        The model accepts MSA evidence for protein, RNA and DNA chains and aligned protein/RNA/DNA templates.
 
         Per-call ``num_recycles``, ``num_sampling_steps``, ``num_loop_passes``, ``churn_rate``, and ``step_scale``
         override the saved checkpoint configuration; ``None`` preserves it. Ranking is
@@ -223,7 +223,7 @@ class OFoldPipeline:
             library: Component library for building a target. Defaults to the configured CCD.
             components: Additional component definitions for building a target.
             msa: Optional MSA pools by instance or an exact plan.
-            templates: Template evidence aligned to the target's protein chains.
+            templates: Template evidence aligned to the target's protein, RNA or DNA chains.
             tfg_guidance: Optional training-free guidance for sampling.
             constraints: Optional explicit user distance restraints. Nonempty constraints enable a
                 distance-restraint-only TFG policy when no guidance is supplied.
@@ -245,7 +245,8 @@ class OFoldPipeline:
         Notes:
             Represented atoms require known elements and formal charges. MSA profiles and deletion means use unique
             unpaired rows. B, Z and U read as D, E and C for protein MSAs, and J and O read as X. Short chains use
-            their query only, and otherwise all-gap non-protein rows contain the query.
+            their query only, and otherwise all-gap non-protein rows contain the query. Protein, RNA and DNA
+            chains all use their matching sequence alphabet for MSA profiles.
 
             Token bonds include covalent edges other than neighboring chain junctions, plus explicit recipe and
             ``token_bonds`` edges.
@@ -425,7 +426,7 @@ class OFoldPipeline:
             library: Component library for building a target. Defaults to the configured CCD.
             components: Additional component definitions for building a target.
             msa: Optional MSA pools by instance or an exact plan.
-            templates: Template evidence aligned to the target's protein chains.
+            templates: Template evidence aligned to the target's protein, RNA or DNA chains.
             num_samples: Number of coordinate samples. ``None`` uses five.
             num_recycles: Number of trunk passes, including the initial pass. ``None`` uses the configured value.
             num_sampling_steps: Number of diffusion steps. ``None`` uses the configured value.

@@ -2,7 +2,9 @@
 
 `ofold.msa` reads existing alignments, retains paired and unpaired sequence pools, and builds row plans for model features.
 It also stores those plans as native artifacts.
-Sequence search and alignment generation run outside this module; supply the resulting A3M or aligned-FASTA files.
+This module consumes A3M or aligned-FASTA files. Automatic protein/RNA/DNA sequence search and alignment generation
+live in [`ofold.search`](../search/README.md); explicit MSA evidence passed to the CLI, Runner, dataset or pipeline
+always takes precedence over automatic search.
 
 ## Usage
 

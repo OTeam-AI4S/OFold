@@ -48,7 +48,9 @@ The concrete validation and frame rules are documented on `Template`, `resolve_t
 Use `prepare_template(template, target, template_chain=..., target_entity_id=..., ...)` to project a template chain,
 align it to a target chain (identity, explicit residue pairs, injected aligner, or lazy `kalign`), and return a native
 `Template`; `ofold template -t template.cif --target target.cif -o templates.safetensors` exposes it as a standalone CLI
-command. Supply alignments obtained by your chosen alignment or template-search tool.
+command. Supply alignments obtained by your chosen alignment or template-search tool, or use
+[`ofold.search`](../search/README.md) to search PDB SEQRES, align protein/RNA/DNA chains and convert hits into
+native templates automatically. Explicit templates always take precedence over automatic template search.
 This module consumes that evidence; model processors build their own template features from it.
 
 ## Related Modules
