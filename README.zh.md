@@ -519,7 +519,7 @@ OFold-Medium 与 OFold-High 使用 512 token 的 crop，以及每个结构 64 �
 
 OFold 在 [GNU Affero 通用公共许可证](license.md)下授权。
 
-对于额外条款和澄清，请参阅我们的[许可协议常见问题解答](license-faq.md)。
+对于额外条款和澄清，请参阅我们的[许可协议常见问题解答](license-faq.md#zh)。
 
 请加入我们，共同建立一个开放的研究社区。
 

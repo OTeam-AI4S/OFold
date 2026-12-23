@@ -18,7 +18,7 @@ keywords = [
   "rna",
 ]
 license = "AGPL-3.0-or-later"
-license-files = [ "license.md", "license.zh.md", "license-faq.md", "license-faq.zh.md" ]
+license-files = [ "license.md", "license-faq.md" ]
 maintainers = [
   { name = "Zhiyuan Chen", email = "z@valtech.ai" },
 ]
@@ -90,6 +90,9 @@ workers = 1
 line_length = 120
 profile = "black"
 known_third_party = [ "multimolecule" ]
+
+[tool.codespell]
+ignore-words-list = "aas,CAF,ags,acn,conect,doub,ihs,nd,ofo,re-uses,ser,struc,te,thirdparty,unx,ure,ANC,DUM,MIS,nam,savy,SME,conects"
 
 [tool.mypy]
 # Only third-party packages and the version file setuptools-scm writes at install time may be unresolvable.

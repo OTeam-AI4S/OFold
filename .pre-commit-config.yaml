@@ -41,7 +41,6 @@ repos:
     rev: v2.4.2
     hooks:
       - id: codespell
-        args: [--ignore-words=.codespell-whitelist.txt]
   - repo: https://github.com/pre-commit/mirrors-prettier
     rev: v4.0.0-alpha.8
     hooks:
@@ -66,7 +65,7 @@ repos:
       - id: check-yaml
       - id: debug-statements
       - id: end-of-file-fixer
-        exclude: ^license(?:\.zh)?\.md$
+        exclude: ^license\.md$
       - id: fix-byte-order-marker
       - id: mixed-line-ending
         args: ["--fix=lf"]
