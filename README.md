@@ -1,4 +1,4 @@
-<h1 align="center">OFold</h1>
+<h1 align="center">OFold: Scaling and Balancing Biomolecular Structure Prediction with Geometric MoE</h1>
 
 <p align="center">
   OFold is a pretrained all-atom biomolecular structure prediction model for proteins, nucleic acids, small molecules, and their complexes.
