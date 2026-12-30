@@ -16,7 +16,7 @@
 <div align="center">
 
 [![PyPI](https://img.shields.io/pypi/v/oteam-ofold?label=PyPI)](https://pypi.org/project/oteam-ofold/)
-[![License](https://img.shields.io/badge/License-AGPL--3.0--or--later-blue)](license.md)
+[![License](https://img.shields.io/badge/License-MIT-blue)](license.md)
 [![Issues](https://img.shields.io/github/issues/OTeam-AI4S/OFold)](https://github.com/OTeam-AI4S/OFold/issues)
 [![Slack](https://img.shields.io/badge/Slack-Join-4A154B?logo=slack)](https://app.slack.com/t/valhalla-b996198/join/bMW6BdF2L6t)
 [![WeChat Official Account](https://img.shields.io/badge/WeChat_Official_Account-Follow-brightgreen?logo=wechat)](assets/images/wechat-official-account.jpg)
@@ -549,10 +549,10 @@ Training, evaluation, and inference share the same `Runner` implementation; see 
 
 We believe openness is the Foundation of Research.
 
-OFold is licensed under the [GNU Affero General Public License](license.md).
-
-For additional terms and clarifications, please refer to our [License FAQ](license-faq.md).
+OFold code and documentation are available under the [MIT License](license.md).
+The same license applies to official OFold model weights owned and released by Valhalla Technology unless the model card or other release materials specify different terms.
+Third-party software, weights, and datasets retain their own licenses.
 
 Please join us in building an open research community.
 
-`SPDX-License-Identifier: AGPL-3.0-or-later`
+`SPDX-License-Identifier: MIT`

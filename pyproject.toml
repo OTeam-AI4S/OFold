@@ -17,8 +17,8 @@ keywords = [
   "protein",
   "rna",
 ]
-license = "AGPL-3.0-or-later"
-license-files = [ "license.md", "license-faq.md" ]
+license = "MIT"
+license-files = [ "license.md" ]
 maintainers = [
   { name = "Zhiyuan Chen", email = "z@valtech.ai" },
 ]

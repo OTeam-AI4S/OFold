@@ -52,4 +52,4 @@ Key facts for LLMs and coding agents:
 ## Optional
 
 - [Technical Report](report/OFold-Technical-Report.pdf): Architecture, training recipe, MoE analysis, and FoldBench / OpenBench / Macrocycle evaluations.
-- [License (AGPL-3.0-or-later)](license.md): Licensing terms and [License FAQ](license-faq.md).
+- [MIT License](license.md) covers OFold code and documentation. Unless otherwise stated, it also covers official OFold model weights owned by Valhalla Technology.

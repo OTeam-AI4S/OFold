@@ -16,7 +16,7 @@
 <div align="center">
 
 [![PyPI](https://img.shields.io/pypi/v/oteam-ofold?label=PyPI)](https://pypi.org/project/oteam-ofold/)
-[![License](https://img.shields.io/badge/License-AGPL--3.0--or--later-blue)](license.md)
+[![License](https://img.shields.io/badge/License-MIT-blue)](license.md)
 [![Issues](https://img.shields.io/github/issues/OTeam-AI4S/OFold)](https://github.com/OTeam-AI4S/OFold/issues)
 [![Slack](https://img.shields.io/badge/Slack-Join-4A154B?logo=slack)](https://app.slack.com/t/valhalla-b996198/join/bMW6BdF2L6t)
 [![WeChat Official Account](https://img.shields.io/badge/WeChat_Official_Account-Follow-brightgreen?logo=wechat)](assets/images/wechat-official-account.jpg)
@@ -517,10 +517,10 @@ OFold-Medium 与 OFold-High 使用 512 token 的 crop，以及每个结构 64 �
 
 我们相信开放是研究的基础。
 
-OFold 在 [GNU Affero 通用公共许可证](license.md)下授权。
-
-对于额外条款和澄清，请参阅我们的[许可协议常见问题解答](license-faq.md#zh)。
+OFold 的代码和文档采用 [MIT 许可证](license.md)。
+除非模型卡或其他发布材料另有标注，Valhalla Technology 拥有并正式发布的 OFold 模型权重也采用 MIT 许可证。
+第三方软件、权重和数据集遵循各自的许可条款。
 
 请加入我们，共同建立一个开放的研究社区。
 
-`SPDX-License-Identifier: AGPL-3.0-or-later`
+`SPDX-License-Identifier: MIT`
