@@ -26,6 +26,8 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    env:
+      HAS_CODACY_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN != '' }}
     strategy:
       matrix:
         python-version: ["3.12", "3.13", "3.14"]
@@ -56,6 +58,7 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
       - name: Upload coverage reports to Codacy
         if: >-
+          env.HAS_CODACY_TOKEN == 'true' &&
           matrix.python-version == '3.14' &&
           github.repository == 'valhalla-technology/OFold' &&
           (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)

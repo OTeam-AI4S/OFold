@@ -34,7 +34,7 @@ folder.set_backend("auto")
 | `auto`      | The first installed implementation in the operator's preference order, subject to its tensor dispatch |
 | `eager`     | The operator's PyTorch implementation                                                                 |
 | `sdpa`      | PyTorch scaled dot-product attention where the operator exposes it                                    |
-| `oops`      | The corresponding [OOps](https://github.com/valhalla-technology/OOps) operator where implemented               |
+| `oops`      | The corresponding [OOps](https://github.com/valhalla-technology/OOps) operator where implemented      |
 | `cueq`      | A supported cuEquivariance implementation                                                             |
 | `apex`      | A supported Apex implementation                                                                       |
 | `deepspeed` | A supported DeepSpeed implementation                                                                  |
