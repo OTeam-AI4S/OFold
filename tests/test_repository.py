@@ -46,7 +46,7 @@ def test_huggingface_repository_id_downloads_snapshot(tmp_path: Path, monkeypatc
 
 def test_model_alias_resolution_honors_ofold_cache_dir(tmp_path: Path, monkeypatch) -> None:
     root = tmp_path / "custom-cache"
-    snapshot = root / "models" / "models--oteam--ofold-medium" / "snapshots" / "rev1"
+    snapshot = root / "models" / "models--valhalla-technology--ofold-medium" / "snapshots" / "rev1"
     snapshot.mkdir(parents=True)
     monkeypatch.setenv("OFOLD_CACHE_DIR", str(root))
     monkeypatch.chdir(tmp_path)

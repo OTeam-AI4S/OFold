@@ -9,7 +9,7 @@ ofold pred -i input.cif -m ./ofold-medium -o ./output
 ```
 
 It loads a model alias (`medium`/`high`), a local repository, or a Hugging Face Hub repository id (for example
-`oteam/ofold-medium`) and publishes the same `structures/`, `predictions.jsonl`, and `inference-failures.jsonl` layout
+`valhalla-technology/ofold-medium`) and publishes the same `structures/`, `predictions.jsonl`, and `inference-failures.jsonl` layout
 as `ofold infer`.
 Use `ofold download --model medium` / `--model high` to populate the unified `~/.cache/ofold/models` cache, and
 `ofold doctor` to check the local environment, model, CCD, search tools, databases, and MSA service.

@@ -46,9 +46,9 @@ def load_json_object(path: Path) -> dict[str, object]:
 
 #: Model aliases accepted by the CLI, downloader and doctor.
 MODEL_ALIASES: dict[str, str] = {
-    "medium": "oteam/ofold-medium",
-    "high": "oteam/ofold-high",
-    "high-constraint": "oteam/ofold-high-constraint",
+    "medium": "valhalla-technology/ofold-medium",
+    "high": "valhalla-technology/ofold-high",
+    "high-constraint": "valhalla-technology/ofold-high-constraint",
 }
 
 CACHE_DIRECTORY_NAME = "ofold"
@@ -122,13 +122,12 @@ def resolve_repository(reference: str | PathLike[str]) -> Path:
 
     Existing local paths, anchored paths (``/``, ``.``, ``..``, ``~``), and single-component relative paths are
     treated as local repository locations. The aliases ``medium``, ``high`` and ``high-constraint`` (case-insensitive)
-    resolve to the released ``oteam/ofold-medium``, ``oteam/ofold-high`` and ``oteam/ofold-high-constraint``
-    repositories and are downloaded into the unified ``~/.cache/ofold/models`` cache. A ``namespace/name`` reference
-    that does not exist locally is resolved through ``huggingface_hub.snapshot_download`` as before.
+    resolve to the corresponding Valhalla Technology checkpoints on Hugging Face.
+    Explicit repository IDs keep their namespace. Downloads use the unified ``~/.cache/ofold/models`` cache.
 
     Args:
         reference: Local repository path, model alias (``medium``/``high``/``high-constraint``) or Hugging Face Hub
-            model repository id such as ``oteam/ofold-medium``.
+            model repository id such as ``valhalla-technology/ofold-medium``.
 
     Returns:
         An absolute local repository directory.

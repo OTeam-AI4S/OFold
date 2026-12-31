@@ -6,9 +6,9 @@
 
 <p align="center">
   <a href="report/OFold-Technical-Report.pdf">📄 Technical Report</a> ·
-  <a href="https://huggingface.co/oteam/ofold-medium">🤗 OFold-Medium</a> ·
-  <a href="https://huggingface.co/oteam/ofold-high">🤗 OFold-High</a> ·
-  <a href="https://huggingface.co/oteam/ofold-high-constraint">🤗 OFold-High-Constraint</a> ·
+  <a href="https://huggingface.co/valhalla-technology/ofold-medium">🤗 OFold-Medium</a> ·
+  <a href="https://huggingface.co/valhalla-technology/ofold-high">🤗 OFold-High</a> ·
+  <a href="https://huggingface.co/valhalla-technology/ofold-high-constraint">🤗 OFold-High-Constraint</a> ·
   <a href="report/results/">📊 Benchmarks</a> ·
   <a href="https://github.com/valhalla-technology/OFold">💻 GitHub</a>
 </p>
@@ -122,7 +122,7 @@ Automatic protein MSA search sends the sequences to the ColabFold MMseqs2 servic
 Template search needs `hmmsearch`, `kalign` and the PDB SEQRES database, so the command above skips it with `--no-template-search`.
 To enable it, run `ofold download --databases` and drop the flag (see the [search guide](ofold/search/README.md)).
 
-`medium` / `high` / `high-constraint` are aliases for [oteam/ofold-medium](https://huggingface.co/oteam/ofold-medium), [oteam/ofold-high](https://huggingface.co/oteam/ofold-high), and [oteam/ofold-high-constraint](https://huggingface.co/oteam/ofold-high-constraint); full repository ids and local directories are also accepted.
+`medium` / `high` / `high-constraint` are aliases for [valhalla-technology/ofold-medium](https://huggingface.co/valhalla-technology/ofold-medium), [valhalla-technology/ofold-high](https://huggingface.co/valhalla-technology/ofold-high), and [valhalla-technology/ofold-high-constraint](https://huggingface.co/valhalla-technology/ofold-high-constraint); full repository ids and local directories are also accepted.
 Hugging Face repositories are cached under `~/.cache/ofold/models` (override with `OFOLD_CACHE_DIR`); local repository paths are used directly without network access.
 `ofold download` also accepts `--model high`, `--ccd`, `--databases`, and `--all`. `ofold doctor` checks PyTorch/CUDA, accelerators, cached model weights, CCD integrity, HMMER/Kalign tools, search databases, and MSA service reachability.
 See [examples/README.md](examples/README.md) for protein, RNA, DNA, small-molecule, complex, modification, and constraint inputs.
@@ -146,9 +146,9 @@ _OFold architecture: multimodal featurization, an OFormer trunk with shared and 
 
 Each routed layer also uses one shared expert.
 
-- **OFold-Medium**: [oteam/ofold-medium](https://huggingface.co/oteam/ofold-medium)
-- **OFold-High**: [oteam/ofold-high](https://huggingface.co/oteam/ofold-high)
-- **OFold-High-Constraint**: [oteam/ofold-high-constraint](https://huggingface.co/oteam/ofold-high-constraint) (learned trunk `SITE` / `CONTACT` interaction conditioning, `interactions.enabled: true`)
+- **OFold-Medium**: [valhalla-technology/ofold-medium](https://huggingface.co/valhalla-technology/ofold-medium)
+- **OFold-High**: [valhalla-technology/ofold-high](https://huggingface.co/valhalla-technology/ofold-high)
+- **OFold-High-Constraint**: [valhalla-technology/ofold-high-constraint](https://huggingface.co/valhalla-technology/ofold-high-constraint) (learned trunk `SITE` / `CONTACT` interaction conditioning, `interactions.enabled: true`)
 
 ## Predict with OFold
 
@@ -315,7 +315,7 @@ Endpoints also accept `{"instance", "component"}` / `{"instance", "component", "
 
 #### Interaction constraints (`interaction_constraints` / `--interaction-constraints`)
 
-Checkpoints configured with `interactions.enabled: true` in `model.json` (such as `high-constraint` / [oteam/ofold-high-constraint](https://huggingface.co/oteam/ofold-high-constraint)) accept learned Pairformer trunk `SITE` and `CONTACT` conditioning (`<= 4.5 Å` heavy-atom minimum distance), supplied globally via `--interaction-constraints FILE` or per case under `"interaction_constraints"` (see [`examples/interaction_constraints.json`](examples/interaction_constraints.json)):
+Checkpoints configured with `interactions.enabled: true` in `model.json` (such as `high-constraint` / [valhalla-technology/ofold-high-constraint](https://huggingface.co/valhalla-technology/ofold-high-constraint)) accept learned Pairformer trunk `SITE` and `CONTACT` conditioning (`<= 4.5 Å` heavy-atom minimum distance), supplied globally via `--interaction-constraints FILE` or per case under `"interaction_constraints"` (see [`examples/interaction_constraints.json`](examples/interaction_constraints.json)):
 
 - **`sites`** _(directed interface membership)_: each entry specifies `source` and `partner`. Every heavy atom group selected by `source` on one physical chain copy is conditioned to lie within `4.5 Å` of at least one heavy atom on a **distinct** `partner` physical chain copy (`"B"` or `{"instance": "B"}`):
   - **Polymer `SITE`**: selects whole residues by zero-based component index (`["A", 3]`, `{"instance": "A", "component": 3}`, or multi-residue shorthand `{"instance": "A", "components": [2, 3, 4]}`; omit `"atom"`, including for atom-tokenized modified residues such as `MSE`).
@@ -334,7 +334,7 @@ Checkpoints configured with `interactions.enabled: true` in `model.json` (such a
 
 When `interaction_constraints` are supplied, each saved candidate writes a `<seed>-<sample>.interaction_constraints.json` report (`interaction_constraint_path` in `predictions.jsonl`) with per-obligation minimum distances, violations, and `sites` / `contacts` / `overall` satisfaction rates.
 
-> **Antibody–antigen (`Ab–Ag`) usage**: For Fab/scFv/mAb (`H + L + Ag`) or nanobody (`VHH + Ag`) structure prediction, prefer `-m high-constraint` (`oteam/ofold-high-constraint`) with `interaction_constraints` when epitope/paratope or contact evidence is available; unilateral antigen epitope `sites` alone are accepted. Fuse `"entities"` and inline `"interaction_constraints"` in a single input file as in [`examples/abag.json`](examples/abag.json) (PDB `9Q1L`; see [`examples/README.md`](examples/README.md#antibodyantigen-abag-folding-with-interaction-constraints-recommended)), sample multiple seeds (`-s 101 102 103 --num-samples 5`), and when ranking multi-chain Fab–antigen candidates compare constraint `summary.overall.satisfaction_rate` first and `ranking_score` second.
+> **Antibody–antigen (`Ab–Ag`) usage**: For Fab/scFv/mAb (`H + L + Ag`) or nanobody (`VHH + Ag`) structure prediction, prefer `-m high-constraint` (`valhalla-technology/ofold-high-constraint`) with `interaction_constraints` when epitope/paratope or contact evidence is available; unilateral antigen epitope `sites` alone are accepted. Fuse `"entities"` and inline `"interaction_constraints"` in a single input file as in [`examples/abag.json`](examples/abag.json) (PDB `9Q1L`; see [`examples/README.md`](examples/README.md#antibodyantigen-abag-folding-with-interaction-constraints-recommended)), sample multiple seeds (`-s 101 102 103 --num-samples 5`), and when ranking multi-chain Fab–antigen candidates compare constraint `summary.overall.satisfaction_rate` first and `ranking_score` second.
 
 #### Complete `.jsonl` batch manifest example
 
@@ -437,7 +437,7 @@ from ofold import pipeline
 from ofold.io import read_structure
 
 structure, report = read_structure("input.cif")
-folder = pipeline(model="oteam/ofold-medium")
+folder = pipeline(model="valhalla-technology/ofold-medium")
 result = folder(structure, seed=1016)
 prediction = result.predictions[0]
 
@@ -550,7 +550,7 @@ Training, evaluation, and inference share the same `Runner` implementation; see 
 We believe openness is the Foundation of Research.
 
 OFold code and documentation are available under the [MIT License](license.md).
-The same license applies to official OFold model weights owned and released by Valhalla Technology unless the model card or other release materials specify different terms.
+The [official OFold weights](https://huggingface.co/valhalla-technology) in the Valhalla Technology namespace are also licensed under MIT.
 Third-party software, weights, and datasets retain their own licenses.
 
 Please join us in building an open research community.

@@ -29,20 +29,20 @@ Pass a recipe file directly to `ofold pred`. Use the OFold-Medium model reposito
 write each example to its own output directory:
 
 ```shell
-ofold pred -i examples/protein.json -m oteam/ofold-medium -o output/protein --no-search
-ofold pred -i examples/rna.json -m oteam/ofold-medium -o output/rna --no-search
-ofold pred -i examples/dna.json -m oteam/ofold-medium -o output/dna --no-search
-ofold pred -i examples/small_molecule.json -m oteam/ofold-medium -o output/small_molecule --no-search
-ofold pred -i examples/complex.json -m oteam/ofold-medium -o output/complex --no-search
-ofold pred -i examples/modified_protein.json -m oteam/ofold-medium -o output/modified_protein --no-search
-ofold pred -i examples/data/tripeptide.pdb -m oteam/ofold-medium -o output/tripeptide --no-search
+ofold pred -i examples/protein.json -m valhalla-technology/ofold-medium -o output/protein --no-search
+ofold pred -i examples/rna.json -m valhalla-technology/ofold-medium -o output/rna --no-search
+ofold pred -i examples/dna.json -m valhalla-technology/ofold-medium -o output/dna --no-search
+ofold pred -i examples/small_molecule.json -m valhalla-technology/ofold-medium -o output/small_molecule --no-search
+ofold pred -i examples/complex.json -m valhalla-technology/ofold-medium -o output/complex --no-search
+ofold pred -i examples/modified_protein.json -m valhalla-technology/ofold-medium -o output/modified_protein --no-search
+ofold pred -i examples/data/tripeptide.pdb -m valhalla-technology/ofold-medium -o output/tripeptide --no-search
 ```
 
 Apply the bundled distance restraints to the two-chain protein:
 
 ```shell
 ofold pred -i examples/protein.json --constraints examples/constraints.json \
-  -m oteam/ofold-medium -o output/protein_constrained --no-search
+  -m valhalla-technology/ofold-medium -o output/protein_constrained --no-search
 ```
 
 When using an interaction-conditioned checkpoint (a model repository with `interactions.enabled: true` in `model.json`),
@@ -56,7 +56,7 @@ ofold pred -i examples/protein.json --interaction-constraints examples/interacti
 ### Antibody–antigen (`Ab–Ag`) folding with interaction constraints (recommended)
 
 For antibody–antigen (`Ab–Ag`) complexes (Fab/scFv/mAb `H + L + Ag` or VHH nanobody + `Ag`), **using trunk
-`interaction_constraints` on `high-constraint` (`oteam/ofold-high-constraint`) is recommended when epitope/paratope or
+`interaction_constraints` on `high-constraint` (`valhalla-technology/ofold-high-constraint`) is recommended when epitope/paratope or
 contact evidence is available**; unilateral or partial antigen epitope `SITE`s can also be supplied.
 To make constrained prediction the default single-file workflow, `abag.json` fuses `"entities"` and inline
 `"interaction_constraints"` in one native record for the human monoclonal Fab 6D12 – Jug r 2 allergen complex
@@ -154,7 +154,7 @@ record = resolve_records("examples/abag.json")[0]
 structure, definitions = resolve_structure_input(record.recipe)
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
-folder = pipeline(model="oteam/ofold-high-constraint", device=device)
+folder = pipeline(model="valhalla-technology/ofold-high-constraint", device=device)
 result = folder(
     structure,
     interaction_constraints=record.interaction_constraints,
@@ -177,7 +177,7 @@ print("constraint satisfaction:", best_report.summary)
 write_structure(best.structure, "abag_best.cif", definitions=definitions)
 ```
 
-Replace `oteam/ofold-medium` with `oteam/ofold-high`, `oteam/ofold-high-constraint` (`-m high-constraint`), or a local model repository directory such as `./ofold-medium`.
+Replace `valhalla-technology/ofold-medium` with `valhalla-technology/ofold-high`, `valhalla-technology/ofold-high-constraint` (`-m high-constraint`), or a local model repository directory such as `./ofold-medium`.
 The model and the wwPDB CCD artifact are downloaded and cached on first use; see the
 [CCD guide](../ofold/reference/ccd/README.md). To run fully offline, prebuild or point to local copies with
 `OFOLD_CCD_ARTIFACT`, and pass `--no-search` to skip automatic MSA/template search (these examples contain no local
@@ -248,5 +248,5 @@ and `pair_msas` (entity-deduplicated without row loss for the `3qx3` homodimer),
 Run one bundle offline (with a local `OFOLD_CCD_ARTIFACT` or cached full wwPDB CCD):
 
 ```shell
-ofold pred -i examples/head_to_side_cyclic_peptide/5o45.json -m oteam/ofold-high -o output/5o45 --no-search
+ofold pred -i examples/head_to_side_cyclic_peptide/5o45.json -m valhalla-technology/ofold-high -o output/5o45 --no-search
 ```

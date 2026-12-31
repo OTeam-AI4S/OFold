@@ -154,7 +154,9 @@ def test_check_model_reports_version_and_detects_incomplete_repositories(tmp_pat
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.delenv("OFOLD_CACHE_DIR", raising=False)
-    snapshot = home / ".cache" / "ofold" / "models" / "models--oteam--ofold-medium" / "snapshots" / "abc123"
+    snapshot = (
+        home / ".cache" / "ofold" / "models" / "models--valhalla-technology--ofold-medium" / "snapshots" / "abc123"
+    )
     _make_model(snapshot, version="0.9.0")
 
     result = check_model("medium")

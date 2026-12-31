@@ -26,7 +26,7 @@ print(prediction.structure.coordinates.shape)
 ```
 
 Model files are loaded from local repository directories or resolved from Hugging Face Hub repository ids such as
-`oteam/ofold-medium`, `oteam/ofold-high`, and `oteam/ofold-high-constraint` (cached through `huggingface-hub`).
+`valhalla-technology/ofold-medium`, `valhalla-technology/ofold-high`, and `valhalla-technology/ofold-high-constraint` (cached through `huggingface-hub`).
 The [CCD artifact](../reference/ccd/README.md) is discovered automatically or can be configured explicitly.
 The result contains predicted structures in sampling order and their available confidence values.
 

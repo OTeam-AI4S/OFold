@@ -21,7 +21,7 @@ For a compact [llmstxt.org](https://llmstxt.org) index, see [`llms.txt`](llms.tx
 | Predict cyclic peptide or covalent benchmark bundle | `ofold pred -i examples/head_to_side_cyclic_peptide/5o45.json -m high -o ./output --no-search`                                                              | [`examples/README.md`](examples/README.md#benchmark-target-bundles-examplesmodality)                                         |
 | Batch prediction                                    | JSONL manifest with `ofold pred -i cases.jsonl -m high -o ./output`                                                                                         | Section 3                                                                                                                    |
 | Offline evaluation against truth structures         | `ofold eval --eval.predictions ./output --data.val cases.jsonl --eval.metrics lddt,tm_score,rmsd,dockq --eval.output ./eval.json`                           | [`ofold/runners/README.md`](ofold/runners/README.md)                                                                         |
-| Python API                                          | `from ofold import pipeline; folder = pipeline(model="oteam/ofold-medium")`                                                                                 | Section 6                                                                                                                    |
+| Python API                                          | `from ofold import pipeline; folder = pipeline(model="valhalla-technology/ofold-medium")`                                                                   | Section 6                                                                                                                    |
 
 ## 2. Environment, Cache, and Search Defaults
 
@@ -29,7 +29,7 @@ For a compact [llmstxt.org](https://llmstxt.org) index, see [`llms.txt`](llms.tx
 - **Distribution vs import**: the PyPI distribution name is `oteam-ofold`, while the import package and CLI remain `ofold`.
 - **Inference precision**: released checkpoints load in their saved precision by default (`float32`); override explicitly with `-d`/`--dtype` or `pipeline(..., dtype=...)` (pass a `torch.dtype`, not a string) if needed.
 - **Model references (`-m` / `model=`)**:
-  - Aliases: `medium` → `oteam/ofold-medium`, `high` → `oteam/ofold-high`, `high-constraint` → `oteam/ofold-high-constraint`.
+  - Aliases: `medium` → `valhalla-technology/ofold-medium`, `high` → `valhalla-technology/ofold-high`, `high-constraint` → `valhalla-technology/ofold-high-constraint`.
   - Also accepts a Hugging Face `namespace/name` repo or a local repository directory containing `model.json`, `processor.json`, and `model.safetensors` (or sharded weights plus index).
   - Unified cache root: `~/.cache/ofold` (override `OFOLD_CACHE_DIR`); models live under `models/`.
 - **CCD**:
@@ -89,7 +89,7 @@ Every native OFold construct uses **0-based component indices** and explicit phy
 ### Two Separate Constraint Systems
 
 1. **`constraints` / `--constraints`** — existing training-free guidance distance/interface restraints applied during diffusion sampling.
-2. **`interaction_constraints` / `--interaction-constraints`** — learned Pairformer trunk `SITE`/`CONTACT` conditioning (`<= 4.5 Å` heavy-atom minimum distance), requiring a checkpoint with `interactions.enabled: true` in `model.json` (for example the `high-constraint` alias / `oteam/ofold-high-constraint`). Non-empty interaction constraints on a model without `interactions` configuration raise an explicit error.
+2. **`interaction_constraints` / `--interaction-constraints`** — learned Pairformer trunk `SITE`/`CONTACT` conditioning (`<= 4.5 Å` heavy-atom minimum distance), requiring a checkpoint with `interactions.enabled: true` in `model.json` (for example the `high-constraint` alias / `valhalla-technology/ofold-high-constraint`). Non-empty interaction constraints on a model without `interactions` configuration raise an explicit error.
 
 ### `interaction_constraints` Rules
 
@@ -104,7 +104,7 @@ JSON has optional `sites` and `contacts` arrays (`schema_version` is always `1` 
 
 ### Antibody–Antigen (`Ab–Ag`) Best-Practice Recommendation
 
-- **Prefer `interaction_constraints` for `Ab–Ag` modeling** when epitope, CDR paratope, or residue-pair contact evidence is available: for antibody–antigen targets (Fab/scFv/mAb `H + L + Ag` or VHH nanobody + `Ag`), use `high-constraint` (`oteam/ofold-high-constraint`) with `interaction_constraints` rather than an unconstrained model.
+- **Prefer `interaction_constraints` for `Ab–Ag` modeling** when epitope, CDR paratope, or residue-pair contact evidence is available: for antibody–antigen targets (Fab/scFv/mAb `H + L + Ag` or VHH nanobody + `Ag`), use `high-constraint` (`valhalla-technology/ofold-high-constraint`) with `interaction_constraints` rather than an unconstrained model.
 - **Prefer fused single-record JSON/JSONL inputs**: fuse `"entities"` and inline `"interaction_constraints"` in the same record (as in [`examples/abag.json`](examples/abag.json), PDB `9Q1L`) so `ofold pred -i examples/abag.json -m high-constraint` applies constraints directly without a separate `--interaction-constraints` file. If only antigen epitope mapping is known, supply unilateral epitope `sites` (`source` on antigen `"A"` → `partner` `"H"` / `"L"`) with no `contacts`.
 - **Multi-seed sampling & constraint-first ranking**: run multiple seeds (for example `-s 101 102 103 --num-samples 5`). In three-chain Fab–antigen complexes (`H + L + A`), the large `H–L` dimer can dominate global `ipTM` / `ranking_score`; select Top-1 by `<seed>-<sample>.interaction_constraints.json` `summary.overall.satisfaction_rate` (or `evaluate_interaction_constraints(...)`) first, then `ranking_score`.
 
@@ -139,7 +139,7 @@ from ofold.io import write_structure
 from ofold.pipelines.input import resolve_structure_input
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
-folder = pipeline(model="oteam/ofold-high", device=device)
+folder = pipeline(model="valhalla-technology/ofold-high", device=device)
 recipe = {
     "entities": [
         {"id": "A", "protein": "GSHCKNPAGSHCKNPAGSHCKNPAGS"},
@@ -152,12 +152,12 @@ best = result.best_by("ranking_score")
 write_structure(best.structure, "best.cif", definitions=definitions)
 ```
 
-With an interaction-enabled checkpoint (`oteam/ofold-high-constraint`):
+With an interaction-enabled checkpoint (`valhalla-technology/ofold-high-constraint`):
 
 ```python
 from ofold.model import evaluate_interaction_constraints
 
-ic_folder = pipeline(model="oteam/ofold-high-constraint", device=device)
+ic_folder = pipeline(model="valhalla-technology/ofold-high-constraint", device=device)
 result = ic_folder(
     structure,
     interaction_constraints="examples/interaction_constraints.json",

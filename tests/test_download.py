@@ -49,9 +49,9 @@ def test_model_alias_mapping_and_cache_resolution(tmp_path: Path, monkeypatch) -
 
     monkeypatch.setattr("huggingface_hub.snapshot_download", snapshot_download)
 
-    assert model_repo_id("medium") == "oteam/ofold-medium"
-    assert model_repo_id("HIGH") == "oteam/ofold-high"
-    assert model_repo_id("high-constraint") == "oteam/ofold-high-constraint"
+    assert model_repo_id("medium") == "valhalla-technology/ofold-medium"
+    assert model_repo_id("HIGH") == "valhalla-technology/ofold-high"
+    assert model_repo_id("high-constraint") == "valhalla-technology/ofold-high-constraint"
     assert model_repo_id("oteam/ofold-high") == "oteam/ofold-high"
     assert model_repo_id("local/path") == "local/path"
     assert model_repo_id("custom-model") is None
@@ -59,7 +59,7 @@ def test_model_alias_mapping_and_cache_resolution(tmp_path: Path, monkeypatch) -
     assert resolve_repository("Medium") == snapshot.absolute()
     assert calls == [
         {
-            "repo_id": "oteam/ofold-medium",
+            "repo_id": "valhalla-technology/ofold-medium",
             "cache_dir": str(home / ".cache" / "ofold" / "models"),
         }
     ]
@@ -88,16 +88,16 @@ def test_download_model_cache_override_and_downloader(tmp_path: Path, monkeypatc
 
     cache = tmp_path / "models"
     assert download.download_model("high", cache_dir=cache, downloader=downloader) == snapshot.absolute()
-    assert calls == [{"repo_id": "oteam/ofold-high", "cache_dir": str(cache.absolute())}]
+    assert calls == [{"repo_id": "valhalla-technology/ofold-high", "cache_dir": str(cache.absolute())}]
     assert download.download_model("high-constraint", cache_dir=cache, downloader=downloader) == snapshot.absolute()
-    assert calls[-1] == {"repo_id": "oteam/ofold-high-constraint", "cache_dir": str(cache.absolute())}
+    assert calls[-1] == {"repo_id": "valhalla-technology/ofold-high-constraint", "cache_dir": str(cache.absolute())}
 
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
     assert download.download_model("medium", downloader=downloader) == snapshot.absolute()
     assert calls[-1] == {
-        "repo_id": "oteam/ofold-medium",
+        "repo_id": "valhalla-technology/ofold-medium",
         "cache_dir": str(home / ".cache" / "ofold" / "models"),
     }
     with pytest.raises(ValueError, match="cannot download model"):

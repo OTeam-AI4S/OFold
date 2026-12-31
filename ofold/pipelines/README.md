@@ -11,7 +11,7 @@ folder = pipeline(model="./ofold-medium")
 ```
 
 `pipeline(model=...)` and `load_pipeline(repository)` load an OFold pipeline from a local repository directory or a
-Hugging Face Hub model repository id such as `oteam/ofold-medium`.
+Hugging Face Hub model repository id such as `valhalla-technology/ofold-medium`.
 
 A processor's `prepare_input` returns features and decoding context.
 Its `prepare` combines input and optional truth preparation into a pair; the pipeline's `prepare` assembles the state

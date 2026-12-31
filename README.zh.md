@@ -6,9 +6,9 @@
 
 <p align="center">
   <a href="report/OFold-Technical-Report.pdf">📄 技术报告</a> ·
-  <a href="https://huggingface.co/oteam/ofold-medium">🤗 OFold-Medium</a> ·
-  <a href="https://huggingface.co/oteam/ofold-high">🤗 OFold-High</a> ·
-  <a href="https://huggingface.co/oteam/ofold-high-constraint">🤗 OFold-High-Constraint</a> ·
+  <a href="https://huggingface.co/valhalla-technology/ofold-medium">🤗 OFold-Medium</a> ·
+  <a href="https://huggingface.co/valhalla-technology/ofold-high">🤗 OFold-High</a> ·
+  <a href="https://huggingface.co/valhalla-technology/ofold-high-constraint">🤗 OFold-High-Constraint</a> ·
   <a href="report/results/">📊 基准结果</a> ·
   <a href="https://github.com/valhalla-technology/OFold">💻 GitHub</a>
 </p>
@@ -111,7 +111,7 @@ ofold doctor
 ofold pred -i examples/protein.json -m medium -o ./output
 ```
 
-`medium` / `high` / `high-constraint` 分别是 [oteam/ofold-medium](https://huggingface.co/oteam/ofold-medium) / [oteam/ofold-high](https://huggingface.co/oteam/ofold-high) / [oteam/ofold-high-constraint](https://huggingface.co/oteam/ofold-high-constraint) 的别名，也支持完整仓库 id 或本地目录。
+`medium` / `high` / `high-constraint` 分别是 [valhalla-technology/ofold-medium](https://huggingface.co/valhalla-technology/ofold-medium) / [valhalla-technology/ofold-high](https://huggingface.co/valhalla-technology/ofold-high) / [valhalla-technology/ofold-high-constraint](https://huggingface.co/valhalla-technology/ofold-high-constraint) 的别名，也支持完整仓库 id 或本地目录。
 Hugging Face 仓库会缓存到 `~/.cache/ofold/models`（可用 `OFOLD_CACHE_DIR` 覆盖）；本地路径直接使用，不访问网络。
 `ofold download` 还支持 `--ccd`、`--databases`、`--all`；`ofold doctor` 检查 PyTorch/CUDA、加速算子、模型权重、CCD、HMMER/Kalign、搜索数据库与 MSA 服务连通性。
 蛋白、RNA、DNA、小分子、复合物、修饰和约束输入示例见 [examples/README.md](examples/README.md)。
@@ -135,9 +135,9 @@ _OFold 架构：多模态特征化、包含共享与路由专家的 OFormer trun
 
 每个 routed layer 还使用一个共享专家。
 
-- **OFold-Medium**：[oteam/ofold-medium](https://huggingface.co/oteam/ofold-medium)
-- **OFold-High**：[oteam/ofold-high](https://huggingface.co/oteam/ofold-high)
-- **OFold-High-Constraint**：[oteam/ofold-high-constraint](https://huggingface.co/oteam/ofold-high-constraint)（开启主干 `SITE` / `CONTACT` 交互约束条件化，`interactions.enabled: true`）
+- **OFold-Medium**：[valhalla-technology/ofold-medium](https://huggingface.co/valhalla-technology/ofold-medium)
+- **OFold-High**：[valhalla-technology/ofold-high](https://huggingface.co/valhalla-technology/ofold-high)
+- **OFold-High-Constraint**：[valhalla-technology/ofold-high-constraint](https://huggingface.co/valhalla-technology/ofold-high-constraint)（开启主干 `SITE` / `CONTACT` 交互约束条件化，`interactions.enabled: true`）
 
 ## 使用 OFold 预测
 
@@ -303,7 +303,7 @@ ofold pred -i examples/complex.json -m medium -o ./output --no-search
 
 #### 交互约束规范（`interaction_constraints` / `--interaction-constraints`）
 
-对于 `model.json` 中开启 `interactions.enabled: true` 的权重（例如 `high-constraint` / [oteam/ofold-high-constraint](https://huggingface.co/oteam/ofold-high-constraint)），可通过全局 `--interaction-constraints FILE` 或单样本 `"interaction_constraints"` 传入主干网络 `SITE` 与 `CONTACT` 交互条件化约束（重原子最短距离 `<= 4.5 Å`，示例见 [`examples/interaction_constraints.json`](examples/interaction_constraints.json)）：
+对于 `model.json` 中开启 `interactions.enabled: true` 的权重（例如 `high-constraint` / [valhalla-technology/ofold-high-constraint](https://huggingface.co/valhalla-technology/ofold-high-constraint)），可通过全局 `--interaction-constraints FILE` 或单样本 `"interaction_constraints"` 传入主干网络 `SITE` 与 `CONTACT` 交互条件化约束（重原子最短距离 `<= 4.5 Å`，示例见 [`examples/interaction_constraints.json`](examples/interaction_constraints.json)）：
 
 - **`sites`**（有向界面位点）：每项指定 `source` 与 `partner`，表示 `source` 所在物理链拷贝上的指定组分与**另一条不同物理链拷贝** `partner`（`"B"` 或 `{"instance": "B"}`）上任意重原子的最短距离 `<= 4.5 Å`：
   - **聚合物 `SITE`**：按 0-based 组分下标指定整残基（`["A", 3]`、`{"instance": "A", "component": 3}` 或批量写法 `{"instance": "A", "components": [2, 3, 4]}`；不可指定 `"atom"`，含 `MSE` 等逐原子 token 化的修饰残基）。
@@ -322,7 +322,7 @@ ofold pred -i examples/complex.json -m medium -o ./output --no-search
 
 传入 `interaction_constraints` 时，每个候选结构会自动写出 `<seed>-<sample>.interaction_constraints.json` 满足度报告（路径记录在 `predictions.jsonl` 的 `interaction_constraint_path` 字段中），包含逐条重原子最短距离、违约量以及 `sites` / `contacts` / `overall` 满足率汇总。
 
-> **抗体–抗原（`Ab–Ag`）使用建议**：针对单抗 Fab/scFv（`H + L + Ag`）或纳米抗体（`VHH + Ag`）复合物预测，当已知表位/互补决定区或残基接触信息时，建议使用 `-m high-constraint`（`oteam/ofold-high-constraint`）配合 `interaction_constraints`（仅提供单侧抗原表位 `sites` 也可）。建议按 [`examples/abag.json`](examples/abag.json)（PDB `9Q1L`，详见 [`examples/README.md`](examples/README.md#antibodyantigen-abag-folding-with-interaction-constraints-recommended)）将 `"entities"` 与内联 `"interaction_constraints"` 融合在同一输入文件中，采样多组随机种子（如 `-s 101 102 103 --num-samples 5`），并在三链 Fab–抗原体系中对候选先比较约束满足率 `summary.overall.satisfaction_rate`，再比较 `ranking_score`。
+> **抗体–抗原（`Ab–Ag`）使用建议**：针对单抗 Fab/scFv（`H + L + Ag`）或纳米抗体（`VHH + Ag`）复合物预测，当已知表位/互补决定区或残基接触信息时，建议使用 `-m high-constraint`（`valhalla-technology/ofold-high-constraint`）配合 `interaction_constraints`（仅提供单侧抗原表位 `sites` 也可）。建议按 [`examples/abag.json`](examples/abag.json)（PDB `9Q1L`，详见 [`examples/README.md`](examples/README.md#antibodyantigen-abag-folding-with-interaction-constraints-recommended)）将 `"entities"` 与内联 `"interaction_constraints"` 融合在同一输入文件中，采样多组随机种子（如 `-s 101 102 103 --num-samples 5`），并在三链 Fab–抗原体系中对候选先比较约束满足率 `summary.overall.satisfaction_rate`，再比较 `ranking_score`。
 
 #### 完整多样本 `.jsonl` manifest 示例
 
@@ -410,7 +410,7 @@ from ofold import pipeline
 from ofold.io import read_structure
 
 structure, report = read_structure("input.cif")
-folder = pipeline(model="oteam/ofold-medium")
+folder = pipeline(model="valhalla-technology/ofold-medium")
 result = folder(structure, seed=1016)
 prediction = result.predictions[0]
 
@@ -518,7 +518,7 @@ OFold-Medium 与 OFold-High 使用 512 token 的 crop，以及每个结构 64 �
 我们相信开放是研究的基础。
 
 OFold 的代码和文档采用 [MIT 许可证](license.md)。
-除非模型卡或其他发布材料另有标注，Valhalla Technology 拥有并正式发布的 OFold 模型权重也采用 MIT 许可证。
+[Valhalla Technology](https://huggingface.co/valhalla-technology) 发布的 OFold 官方权重也采用 MIT 许可证。
 第三方软件、权重和数据集遵循各自的许可条款。
 
 请加入我们，共同建立一个开放的研究社区。
