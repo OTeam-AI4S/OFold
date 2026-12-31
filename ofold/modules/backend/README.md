@@ -34,7 +34,7 @@ folder.set_backend("auto")
 | `auto`      | The first installed implementation in the operator's preference order, subject to its tensor dispatch |
 | `eager`     | The operator's PyTorch implementation                                                                 |
 | `sdpa`      | PyTorch scaled dot-product attention where the operator exposes it                                    |
-| `oops`      | The corresponding [OOps](https://github.com/OTeam-AI4S/OOps) operator where implemented               |
+| `oops`      | The corresponding [OOps](https://github.com/valhalla-technology/OOps) operator where implemented               |
 | `cueq`      | A supported cuEquivariance implementation                                                             |
 | `apex`      | A supported Apex implementation                                                                       |
 | `deepspeed` | A supported DeepSpeed implementation                                                                  |
@@ -55,4 +55,4 @@ Install the optional OOps dependency with `pip install "oteam-ofold[oops]"`.
 - [Modules](../README.md): shared neural-network mathematics and compilation regions.
 - [OFold pipelines](../../pipelines/README.md): pipeline placement and backend selection.
 - [Models](../../model/README.md): scientific architectures and converted repositories.
-- [OOps](https://github.com/OTeam-AI4S/OOps): the independent optimized operator package.
+- [OOps](https://github.com/valhalla-technology/OOps): the independent optimized operator package.

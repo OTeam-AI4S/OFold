@@ -10,14 +10,14 @@
   <a href="https://huggingface.co/oteam/ofold-high">🤗 OFold-High</a> ·
   <a href="https://huggingface.co/oteam/ofold-high-constraint">🤗 OFold-High-Constraint</a> ·
   <a href="report/results/">📊 基准结果</a> ·
-  <a href="https://github.com/OTeam-AI4S/OFold">💻 GitHub</a>
+  <a href="https://github.com/valhalla-technology/OFold">💻 GitHub</a>
 </p>
 
 <div align="center">
 
 [![PyPI](https://img.shields.io/pypi/v/oteam-ofold?label=PyPI)](https://pypi.org/project/oteam-ofold/)
 [![License](https://img.shields.io/badge/License-MIT-blue)](license.md)
-[![Issues](https://img.shields.io/github/issues/OTeam-AI4S/OFold)](https://github.com/OTeam-AI4S/OFold/issues)
+[![Issues](https://img.shields.io/github/issues/valhalla-technology/OFold)](https://github.com/valhalla-technology/OFold/issues)
 [![Slack](https://img.shields.io/badge/Slack-Join-4A154B?logo=slack)](https://app.slack.com/t/valhalla-b996198/join/bMW6BdF2L6t)
 [![WeChat Official Account](https://img.shields.io/badge/WeChat_Official_Account-Follow-brightgreen?logo=wechat)](assets/images/wechat-official-account.jpg)
 [![WeChat Group](https://img.shields.io/badge/WeChat_Group-Join-brightgreen?logo=wechat)](assets/images/wechat-group.jpg)
@@ -90,7 +90,7 @@ pip install oteam-ofold
 也可以从最新源码安装：
 
 ```shell
-git clone https://github.com/OTeam-AI4S/OFold && cd OFold
+git clone https://github.com/valhalla-technology/OFold && cd OFold
 pip install -e .
 ```
 
@@ -509,7 +509,7 @@ OFold-Medium 与 OFold-High 使用 512 token 的 crop，以及每个结构 64 �
   author = {Valhalla Technology},
   title  = {OFold Technical Report},
   year   = {2026},
-  url    = {https://github.com/OTeam-AI4S/OFold},
+  url    = {https://github.com/valhalla-technology/OFold},
 }
 ```
 

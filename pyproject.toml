@@ -63,9 +63,9 @@ dependencies = [
 optional-dependencies.oops = [
   "ooperators",
 ]
-urls.homepage = "https://github.com/OTeam-AI4S/OFold"
-urls.issues = "https://github.com/OTeam-AI4S/OFold/issues"
-urls.repository = "https://github.com/OTeam-AI4S/OFold"
+urls.homepage = "https://github.com/valhalla-technology/OFold"
+urls.issues = "https://github.com/valhalla-technology/OFold/issues"
+urls.repository = "https://github.com/valhalla-technology/OFold"
 scripts.ofold = "ofold.cli:main"
 
 [tool.setuptools]
